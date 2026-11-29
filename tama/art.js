@@ -454,11 +454,11 @@
     A.rect(x, bgX + bgW / 2 - 6, bgY + 2, 12, 1, PAL.bagL);
     // 리본
     const bcx = bgX + bgW / 2;
-    A.ell(x, bcx - 5, bgY + 15, 4, 3, '#ffe8f3');
-    A.ell(x, bcx + 5, bgY + 15, 4, 3, '#ffe8f3');
-    A.ell(x, bcx - 5, bgY + 15, 2.4, 1.6, '#ffffff');
-    A.ell(x, bcx + 5, bgY + 15, 2.4, 1.6, '#ffffff');
-    A.rect(x, bcx - 1.5, bgY + 13, 3, 5, PAL.bagD);
+    A.ell(x, bcx - 5, bgY + 15, 4.2, 3, '#f2a6c9');
+    A.ell(x, bcx + 5, bgY + 15, 4.2, 3, '#f2a6c9');
+    A.ell(x, bcx - 5, bgY + 15, 2.2, 1.5, '#ffd9e9');
+    A.ell(x, bcx + 5, bgY + 15, 2.2, 1.5, '#ffd9e9');
+    A.rect(x, bcx - 1.5, bgY + 13, 3, 5, '#c2628f');
 
     // 물병
     const boX = W - 13, boY = H - 38;
