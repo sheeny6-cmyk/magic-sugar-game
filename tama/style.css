@@ -168,7 +168,7 @@ body{
 .float-txt{
   position:absolute;font-size:19px;letter-spacing:.06em;white-space:nowrap;
   color:#fff;text-shadow:2px 0 #d94d90,-2px 0 #d94d90,0 2px #d94d90,0 -2px #d94d90,2px 2px #d94d90;
-  animation:floatUp .9s ease-out forwards;
+  animation:floatUp 1.15s ease-out forwards;
 }
 @keyframes floatUp{
   0%{opacity:0;transform:translate(-50%,0) scale(.7)}

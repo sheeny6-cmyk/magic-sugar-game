@@ -224,7 +224,7 @@
     d.style.left = xPct + '%';
     d.style.top = yPct + '%';
     fxBox.appendChild(d);
-    setTimeout(() => d.remove(), 950);
+    setTimeout(() => d.remove(), 1200);
   }
   function heartFly() {
     const sr = stage.getBoundingClientRect();
