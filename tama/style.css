@@ -570,13 +570,13 @@ body{
 @keyframes sparkUp{
   0%{opacity:0;transform:translate(0,0) scale(.35)}
   12%{opacity:1;transform:translate(calc(var(--dx,0)*.18),calc(var(--dy,-46px)*.18)) scale(1)}
-  70%{opacity:1}
+  82%{opacity:1}
   100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-46px)) scale(1.1)}
 }
 @keyframes starUp{
   0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}
   14%{opacity:1;transform:translate(0,-6px) scale(1) rotate(30deg)}
-  70%{opacity:1}
+  82%{opacity:1}
   100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-70px)) scale(.7) rotate(160deg)}
 }
 .heartp{
@@ -588,7 +588,7 @@ body{
 @keyframes heartUp{
   0%{opacity:0;transform:translate(0,0) scale(.5)}
   16%{opacity:1;transform:translate(0,-6px) scale(1)}
-  72%{opacity:1}
+  84%{opacity:1}
   100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-80px)) scale(.85)}
 }
 .float-txt.big{font-size:24px;}

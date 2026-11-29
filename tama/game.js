@@ -198,12 +198,12 @@
     const o = opt || {};
     for (let i = 0; i < n; i++) {
       spawnEl(Math.random() < 0.34 ? 'spark star' : 'spark', x + rnd(-6, 6), y + rnd(-5, 5),
-        rnd(-26, 26), rnd(-62, -26), rnd(700, 1200));
+        rnd(-26, 26), rnd(-62, -26), rnd(900, 1400));
     }
   }
   function hearts(x, y, n) {
     for (let i = 0; i < n; i++) {
-      spawnEl('heartp', x + rnd(-5, 5), y + rnd(-3, 3), rnd(-20, 20), rnd(-86, -50), rnd(900, 1400));
+      spawnEl('heartp', x + rnd(-5, 5), y + rnd(-3, 3), rnd(-20, 20), rnd(-86, -50), rnd(1100, 1600));
     }
   }
   function burst(x, y, n) {
