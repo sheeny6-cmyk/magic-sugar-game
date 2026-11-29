@@ -294,7 +294,7 @@
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.className = 'toast';
-      document.body.appendChild(toastEl);
+      $('#stage').appendChild(toastEl);
     }
     toastEl.textContent = msg;
     toastEl.classList.add('show');
