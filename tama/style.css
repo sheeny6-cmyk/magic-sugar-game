@@ -555,7 +555,7 @@ body{
 
 /* --- 파티클(빛가루·하트·별) --- */
 .spark{
-  position:absolute;width:6px;height:6px;pointer-events:none;
+  position:absolute;width:7px;height:7px;pointer-events:none;
   background:radial-gradient(circle,#fff 0%,#ffe9a8 38%,rgba(255,214,232,0) 72%);
   border-radius:50%;
   animation:sparkUp ease-out forwards;
@@ -568,14 +568,16 @@ body{
   animation:starUp ease-out forwards;
 }
 @keyframes sparkUp{
-  0%{opacity:0;transform:translate(0,0) scale(.4)}
-  18%{opacity:1}
-  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-46px)) scale(1.05)}
+  0%{opacity:0;transform:translate(0,0) scale(.35)}
+  12%{opacity:1;transform:translate(calc(var(--dx,0)*.18),calc(var(--dy,-46px)*.18)) scale(1)}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-46px)) scale(1.1)}
 }
 @keyframes starUp{
   0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}
-  15%{opacity:1;transform:translate(0,-6px) scale(1) rotate(30deg)}
-  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-70px)) scale(.6) rotate(160deg)}
+  14%{opacity:1;transform:translate(0,-6px) scale(1) rotate(30deg)}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-70px)) scale(.7) rotate(160deg)}
 }
 .heartp{
   position:absolute;width:12px;height:11px;pointer-events:none;
@@ -585,7 +587,8 @@ body{
 }
 @keyframes heartUp{
   0%{opacity:0;transform:translate(0,0) scale(.5)}
-  20%{opacity:1;transform:translate(0,-6px) scale(1)}
+  16%{opacity:1;transform:translate(0,-6px) scale(1)}
+  72%{opacity:1}
   100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-80px)) scale(.85)}
 }
 .float-txt.big{font-size:24px;}
