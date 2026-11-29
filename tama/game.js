@@ -511,6 +511,7 @@
     sfxClear();
     setAnim('spin', 1150);
     setTimeout(() => { if (!lesson.on) setPose('portdebras'); }, 700);
+    setTimeout(() => { if (!lesson.on) { setView('front'); setAnim('idle'); } }, 4200);
     showBubble(pick(LINES.clear), { say: true, hold: 4200 });
     setMsg(`클리어! PERFECT ${perfect} · 별사탕 +${coin}`);
     updateHUD();
@@ -600,7 +601,7 @@
   }
   function setBannerForTab() {
     if (lesson.on) { setBanner('발레 레슨 중!'); return; }
-    if (UI.tab === 'lesson') { setBanner(S.clears ? '취발러 슈가를 키워줘' : '레슨 준비 완료!'); return; }
+    if (UI.tab === 'lesson') { setBanner('취발러 슈가를 키워줘'); return; }
     setBanner({ cafe: '카페에서 한 잔', snack: '분식집 냠냠', closet: '옷장 앞에서' }[UI.tab]);
   }
   function setMsg(text) { const el = $('#msgText'); if (el) el.textContent = text; }
