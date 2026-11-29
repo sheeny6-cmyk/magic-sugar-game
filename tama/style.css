@@ -77,6 +77,9 @@ body{
   box-shadow:inset 0 0 0 2px #fff8ff, 0 2px 0 rgba(90,58,120,.15);
 }
 .statusbar .who{display:flex;align-items:center;gap:5px;font-size:12px;letter-spacing:.06em;color:#6a3f77;}
+.statusbar .face{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 22%;
+  border:1.5px solid #c7a9e2;background:#f7ead9;box-shadow:0 0 0 1.5px #fff9ff;}
+.statusbar .who-sub{font-size:9px;color:#a481bb;letter-spacing:0;}
 .statusbar .lv{flex:1;text-align:center;font-size:12px;color:#6a3f77;letter-spacing:.04em;}
 .statusbar .hearts{display:flex;gap:2px;}
 
@@ -165,7 +168,7 @@ body{
 .float-txt{
   position:absolute;font-size:19px;letter-spacing:.06em;white-space:nowrap;
   color:#fff;text-shadow:2px 0 #d94d90,-2px 0 #d94d90,0 2px #d94d90,0 -2px #d94d90,2px 2px #d94d90;
-  animation:floatUp .9s ease-out forwards;
+  animation:floatUp 1.15s ease-out forwards;
 }
 @keyframes floatUp{
   0%{opacity:0;transform:translate(-50%,0) scale(.7)}
@@ -238,15 +241,15 @@ body{
   padding:2px 0 1px;overflow:hidden;
   transition:transform .18s ease,background .18s,border-color .18s;
 }
-.pose canvas{width:auto;height:52px;image-rendering:pixelated;display:block;opacity:.85;}
+.pose .pimg{width:auto;height:52px;display:block;opacity:.9;transform-origin:50% 100%;}
 .pose.done{background:linear-gradient(180deg,#fff0f7,#ffe0ef);border-color:#e79cc4;}
-.pose.done canvas{opacity:1;}
+.pose.done .pimg{opacity:1;}
 .pose.now{
   background:linear-gradient(180deg,#ffe6f2,#ffc9e1);border-color:var(--pink-deep);
   box-shadow:0 0 0 2px rgba(255,143,195,.35);
   animation:poseNow 1s ease-in-out infinite;
 }
-.pose.now canvas{height:54px;opacity:1;filter:none;}
+.pose.now .pimg{height:54px;opacity:1;}
 @keyframes poseNow{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .pose .arrow{position:absolute;right:-3px;top:50%;transform:translateY(-50%);font-size:8px;color:#b8a3da;z-index:2;}
 .pose:last-child .arrow{display:none;}
@@ -306,7 +309,7 @@ body{
   background:linear-gradient(180deg,#fbf5ff,#efe4fa);font-family:inherit;color:#6a4a78;
   position:relative;overflow:hidden;
 }
-.wcard canvas{height:42px;width:auto;image-rendering:pixelated;}
+.wcard img{height:42px;width:auto;display:block;}
 .wcard .nm{font-size:7.5px;line-height:1;white-space:nowrap;letter-spacing:-.02em;}
 .wcard.on{border-color:var(--pink-deep);background:linear-gradient(180deg,#ffeaf4,#ffcfe3);box-shadow:0 0 0 2px rgba(255,143,195,.3);}
 .wcard.lock{opacity:.55;}
@@ -426,10 +429,167 @@ body{
   .statusbar{height:30px;}
   .poses{height:50px;}
   .pose{height:50px;}
-  .pose canvas{height:44px;}
-  .pose.now canvas{height:46px;}
+  .pose .pimg{height:44px;}
+  .pose.now .pimg{height:46px;}
   .tapbtn{height:50px;}
   .tabs{height:44px;}
   .msgbar{height:26px;font-size:11px;}
-  .wcard canvas{height:34px;width:26px;}
+  .wcard img{height:34px;width:auto;}
 }
+
+/* ================= 원본 슈가 캐릭터 (이미지 스프라이트) ================= */
+.stage{perspective:520px;}
+.glow{
+  position:absolute;left:50%;bottom:4%;width:74%;height:56%;transform:translateX(-50%);
+  z-index:1;pointer-events:none;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,224,246,.95),rgba(255,206,236,.5) 55%,rgba(255,206,236,0) 72%);
+  transition:opacity .25s;
+}
+.glow.on{animation:glowPulse 1.35s ease-out;}
+@keyframes glowPulse{0%{opacity:0}22%{opacity:.95}100%{opacity:0}}
+
+.softshadow{
+  position:absolute;left:50%;bottom:9.5%;width:38%;height:9px;transform:translateX(-50%);
+  z-index:1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(120,88,150,.34),rgba(120,88,150,0) 78%);
+  filter:blur(1px);
+  transition:width .25s,opacity .25s;
+}
+
+.actor{
+  position:absolute;left:50%;bottom:10%;height:60%;
+  transform:translateX(-50%);z-index:2;pointer-events:none;
+  transform-origin:50% 100%;will-change:transform;
+  filter:drop-shadow(0 3px 3px rgba(96,62,124,.22));
+}
+.actor .shot{
+  position:absolute;left:50%;bottom:0;height:100%;width:auto;
+  transform:translateX(-50%);
+  opacity:0;transition:opacity .14s linear;
+  -webkit-user-drag:none;user-select:none;
+}
+.actor .shot.on{opacity:1;}
+.actor .ribbon-deco{display:none;}
+
+/* --- 동작 애니메이션 --- */
+.actor.anim-idle{animation:breathe 3.4s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-.4%) scale(1.004,.996)}}
+
+.actor.anim-bow{animation:bow 1.6s ease-in-out infinite;}
+@keyframes bow{
+  0%,100%{transform:translateX(-50%) rotate(0deg) translateY(0)}
+  35%{transform:translateX(-50%) rotate(-2.2deg) translateY(.4%) scale(.995,1.005)}
+  70%{transform:translateX(-50%) rotate(1.4deg) translateY(0)}
+}
+
+.actor.anim-plie{animation:plie 1.6s cubic-bezier(.35,0,.35,1) infinite;}
+@keyframes plie{
+  0%,100%{transform:translateX(-50%) scale(1,1)}
+  22%{transform:translateX(-50%) scale(1.045,.935) translateY(1.4%)}
+  45%{transform:translateX(-50%) scale(1.045,.935) translateY(1.4%)}
+  72%{transform:translateX(-50%) scale(.995,1.012) translateY(-.4%)}
+}
+
+.actor.anim-tendu{animation:tendu 1.6s ease-in-out infinite;}
+.actor.anim-tendu .shot{transform-origin:50% 100%;}
+@keyframes tendu{
+  0%,100%{transform:translateX(-50%) rotate(0deg) translateX(0)}
+  30%{transform:translateX(-50%) rotate(-3.4deg) translateX(.8%) translateY(-.5%)}
+  65%{transform:translateX(-50%) rotate(-1.2deg) translateX(.2%)}
+}
+
+.actor.anim-arabesque{animation:arabesque 1.6s cubic-bezier(.3,0,.3,1) infinite;transform-origin:58% 100%;}
+@keyframes arabesque{
+  0%,100%{transform:translateX(-50%) rotate(0deg) translateY(0)}
+  30%{transform:translateX(-50%) rotate(-13deg) translateY(-2.4%) translateX(1.5%)}
+  52%{transform:translateX(-50%) rotate(-13deg) translateY(-2.4%) translateX(1.5%)}
+  78%{transform:translateX(-50%) rotate(-2deg) translateY(0)}
+}
+
+.actor.anim-sway{animation:sway 2.2s ease-in-out infinite;}
+@keyframes sway{
+  0%,100%{transform:translateX(-50%) rotate(0deg)}
+  28%{transform:translateX(-50%) rotate(2.6deg) translateX(.6%)}
+  62%{transform:translateX(-50%) rotate(-2.2deg) translateX(-.6%)}
+}
+
+.actor.anim-jump{animation:jump .9s cubic-bezier(.3,0,.4,1) 1;}
+@keyframes jump{
+  0%{transform:translateX(-50%) scale(1,1)}
+  14%{transform:translateX(-50%) scale(1.06,.9) translateY(1%)}
+  38%{transform:translateX(-50%) scale(.96,1.06) translateY(-9%)}
+  58%{transform:translateX(-50%) scale(1,1) translateY(-11%)}
+  78%{transform:translateX(-50%) scale(1.06,.93) translateY(.6%)}
+  100%{transform:translateX(-50%) scale(1,1)}
+}
+
+.actor.anim-eat{animation:eat .55s ease-out 1;}
+@keyframes eat{
+  0%,100%{transform:translateX(-50%) translateY(0) scale(1)}
+  30%{transform:translateX(-50%) translateY(1.5%) scale(1.02,.975)}
+  60%{transform:translateX(-50%) translateY(-1.2%) scale(.99,1.012)}
+}
+
+.actor.anim-spin{animation:spin 1.1s cubic-bezier(.4,0,.4,1) 1;}
+@keyframes spin{
+  0%{transform:translateX(-50%) scaleX(1) translateY(0)}
+  30%{transform:translateX(-50%) scaleX(.18) translateY(-3%)}
+  50%{transform:translateX(-50%) scaleX(.1) translateY(-4%)}
+  72%{transform:translateX(-50%) scaleX(.9) translateY(-1%)}
+  100%{transform:translateX(-50%) scaleX(1) translateY(0)}
+}
+
+.actor.anim-rest{animation:rest .5s ease-out 1;}
+@keyframes rest{
+  0%,100%{transform:translateX(-50%) translateY(0) rotate(0)}
+  40%{transform:translateX(-50%) translateY(2.6%) rotate(-1.4deg) scale(1.01,.985)}
+}
+
+/* --- 들고 있는 간식 --- */
+.helditem{
+  position:absolute;left:50%;bottom:0;width:22px;height:22px;margin-left:6px;
+  z-index:3;pointer-events:none;image-rendering:pixelated;
+  animation:heldFloat .5s ease-in-out infinite alternate;
+}
+@keyframes heldFloat{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+
+/* --- 파티클(빛가루·하트·별) --- */
+.spark{
+  position:absolute;width:7px;height:7px;pointer-events:none;
+  background:radial-gradient(circle,#fff 0%,#ffe9a8 38%,rgba(255,214,232,0) 72%);
+  border-radius:50%;
+  animation:sparkUp ease-out forwards;
+}
+.spark.star{
+  background:none;
+  width:10px;height:10px;
+  background:radial-gradient(circle,#fff 0%,#ffe6a2 42%,rgba(255,230,162,0) 70%);
+  clip-path:polygon(50% 0,60% 38%,100% 50%,60% 62%,50% 100%,40% 62%,0 50%,40% 38%);
+  animation:starUp ease-out forwards;
+}
+@keyframes sparkUp{
+  0%{opacity:0;transform:translate(0,0) scale(.35)}
+  12%{opacity:1;transform:translate(calc(var(--dx,0)*.18),calc(var(--dy,-46px)*.18)) scale(1)}
+  82%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-46px)) scale(1.1)}
+}
+@keyframes starUp{
+  0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}
+  14%{opacity:1;transform:translate(0,-6px) scale(1) rotate(30deg)}
+  82%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-70px)) scale(.7) rotate(160deg)}
+}
+.heartp{
+  position:absolute;width:12px;height:11px;pointer-events:none;
+  background:#ff8fc3;
+  clip-path:polygon(20% 0,50% 25%,80% 0,100% 30%,50% 100%,0 30%);
+  animation:heartUp ease-out forwards;
+}
+@keyframes heartUp{
+  0%{opacity:0;transform:translate(0,0) scale(.5)}
+  16%{opacity:1;transform:translate(0,-6px) scale(1)}
+  84%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-80px)) scale(.85)}
+}
+.float-txt.big{font-size:24px;}
+.float-txt.gold{animation-duration:2s;color:#fff3c9;text-shadow:2px 0 #e08f2c,-2px 0 #e08f2c,0 2px #e08f2c,0 -2px #e08f2c,0 0 12px rgba(255,214,120,.9);}

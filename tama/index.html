@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#c9b8e4">
-<meta name="description" content="취미 발레리나 슈가를 레슨하고, 카페·분식집으로 먹이고, 옷을 갈아입히는 도트 다마고치.">
-<meta property="og:title" content="🩰 취발러 슈가 키우기">
-<meta property="og:description" content="오늘도 바 잡고 5분… 취발러의 하루를 함께 보내는 도트 다마고치.">
+<meta name="description" content="원본 슈가 캐릭터로 만든 취발러 다마고치. 레슨하고, 카페·분식집에서 먹이고, 옷을 갈아입히며 취발러 슈가를 키워요.">
+<meta property="og:title" content="🩰 취발러 슈가를 키워줘">
+<meta property="og:description" content="오늘도 바 잡고 5분… 취발러 슈가의 하루를 함께 보내는 다마고치.">
 <meta property="og:type" content="website">
-<title>취발러 슈가 키우기</title>
-<link rel="stylesheet" href="style.css?v=20261130a">
+<meta property="og:image" content="https://sheeny6-cmyk.github.io/magic-sugar-game/tama/assets/img/sugar_front_lilac.png">
+<title>취발러 슈가를 키워줘</title>
+<link rel="stylesheet" href="style.css?v=20261130c">
 </head>
 <body>
 <div id="app">
@@ -25,8 +26,9 @@
 
     <header class="statusbar">
       <div class="who">
-        <span class="hrt" aria-hidden="true"></span>
-        <b>SUGAR</b>
+        <img class="face" id="faceImg" src="assets/img/face.png" alt="">
+        <b>슈가</b>
+        <span class="who-sub">취발러</span>
       </div>
       <div class="lv">Lv.<span id="lvNum">1</span></div>
       <div class="hearts" id="hearts" aria-label="기분"></div>
@@ -34,17 +36,27 @@
 
     <div class="banner" id="banner">
       <span class="hrt sm" aria-hidden="true"></span>
-      <span id="bannerText">발레 레슨 중!</span>
+      <span id="bannerText">취발러 슈가를 키워줘</span>
       <span class="hrt sm" aria-hidden="true"></span>
     </div>
 
     <div class="stage" id="stage">
       <canvas id="scene" aria-label="발레 연습실"></canvas>
 
+      <div class="glow" id="glow" aria-hidden="true"></div>
+      <div class="softshadow" id="softShadow" aria-hidden="true"></div>
+
+      <div class="actor" id="actor">
+        <img class="shot on" id="shotFront" data-view="front" alt="슈가 정면" src="assets/img/sugar_front_lilac.png" draggable="false">
+        <img class="shot" id="shotSide" data-view="side" alt="슈가 측면" data-src="assets/img/sugar_sideview_lilac.png" draggable="false">
+        <img class="shot" id="shotBack" data-view="back" alt="슈가 후면" data-src="assets/img/sugar_back_lilac.png" draggable="false">
+        <span class="ribbon-deco" aria-hidden="true"></span>
+      </div>
+
       <div class="bubble" id="bubble" hidden>
         <div class="bubble-in">
           <p class="bubble-top">지금은…</p>
-          <p class="bubble-main" id="bubbleText">아라베스크</p>
+          <p class="bubble-main" id="bubbleText">봉쥬르</p>
           <div class="dots" id="bubbleDots"></div>
         </div>
         <span class="bubble-tail" aria-hidden="true"></span>
@@ -69,7 +81,7 @@
     </nav>
   </div>
 </div>
-<script src="art.js?v=20261130a"></script>
-<script src="game.js?v=20261130a"></script>
+<script src="art.js?v=20261130c"></script>
+<script src="game.js?v=20261130c"></script>
 </body>
 </html>
