@@ -217,14 +217,14 @@
   }
 
   /* ---------------- 효과 텍스트 ---------------- */
-  function floatText(txt, xPct, yPct, cls) {
+  function floatText(txt, xPct, yPct, cls, life) {
     const d = document.createElement('div');
     d.className = 'float-txt' + (cls ? ' ' + cls : '');
     d.textContent = txt;
     d.style.left = xPct + '%';
     d.style.top = yPct + '%';
     fxBox.appendChild(d);
-    setTimeout(() => d.remove(), 1200);
+    setTimeout(() => d.remove(), (life || 1200) + 60);
   }
   function heartFly() {
     const sr = stage.getBoundingClientRect();
@@ -445,7 +445,7 @@
     lesson.locked = true;
     if (kind === 'perfect') {
       lesson.perfect++;
-      floatText('PERFECT', 50, 20, 'big');
+      floatText('PERFECT', 50, 20, 'big', 1400);
       burst(50, 30, 12);
       flashGlow();
       hearts(50, 34, 3);
@@ -503,7 +503,7 @@
     save();
 
     setBanner('레슨 클리어!');
-    floatText('CLEAR!', 50, 22, 'big gold');
+    floatText('CLEAR!', 50, 22, 'big gold', 2000);
     burst(50, 34, 26);
     sparkles(50, 46, 16);
     hearts(50, 30, 7);

@@ -445,7 +445,7 @@ body{
   background:radial-gradient(closest-side,rgba(255,224,246,.95),rgba(255,206,236,.5) 55%,rgba(255,206,236,0) 72%);
   transition:opacity .25s;
 }
-.glow.on{animation:glowPulse 1.1s ease-out;}
+.glow.on{animation:glowPulse 1.35s ease-out;}
 @keyframes glowPulse{0%{opacity:0}22%{opacity:.95}100%{opacity:0}}
 
 .softshadow{
@@ -589,4 +589,4 @@ body{
   100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-80px)) scale(.85)}
 }
 .float-txt.big{font-size:24px;}
-.float-txt.gold{color:#fff3c9;text-shadow:2px 0 #e08f2c,-2px 0 #e08f2c,0 2px #e08f2c,0 -2px #e08f2c,0 0 12px rgba(255,214,120,.9);}
+.float-txt.gold{animation-duration:2s;color:#fff3c9;text-shadow:2px 0 #e08f2c,-2px 0 #e08f2c,0 2px #e08f2c,0 -2px #e08f2c,0 0 12px rgba(255,214,120,.9);}
