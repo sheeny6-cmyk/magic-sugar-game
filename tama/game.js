@@ -705,7 +705,7 @@
         ${owned ? '' : `<span class="lk">Lv.${o.lv}</span>`}
       </button>`;
     }).join('') + `</div>` +
-      `<div class="hintline">레슨을 하면 레벨이 올라요. 새 옷은 레벨이 되면 열려요.</div>`;
+      `<div class="hintline"><img class="hint-ico" src="assets/img/ribbon.png" alt="">레슨을 하면 레벨이 올라요. 새 옷은 레벨이 되면 열려요.</div>`;
     $$('.wcard', panel).forEach(btn => {
       btn.addEventListener('click', () => wear(+btn.dataset.wear));
     });

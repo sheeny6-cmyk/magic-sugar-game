@@ -409,6 +409,7 @@ body{
 }
 .tab.on .tico::before{filter:hue-rotate(-28deg) saturate(1.4);}
 
+.hintline .hint-ico{height:15px;width:auto;vertical-align:-3px;margin-right:4px;}
 .hintline{font-size:9px;color:#9a7cb2;text-align:center;line-height:1.4;padding:0 4px;letter-spacing:-.01em;}
 
 /* toast */
