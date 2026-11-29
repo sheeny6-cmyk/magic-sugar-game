@@ -161,7 +161,7 @@
     clearTimeout(oneShotTimer);
     if (once) {
       oneShotTimer = setTimeout(() => {
-        if (curAnim === anim) setAnim('idle');
+        if (curAnim === anim) { setView('front'); setAnim('idle'); }
       }, once);
     }
   }
@@ -839,6 +839,7 @@
   setInterval(() => {
     if (document.hidden || lesson.on || UI.tab !== 'lesson') return;
     if (Math.random() < 0.45) {
+      setView('front');
       setAnim('jump', 950);
       sparkles(50, 60, 4);
     }

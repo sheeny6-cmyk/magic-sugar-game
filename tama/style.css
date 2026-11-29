@@ -457,7 +457,7 @@ body{
 }
 
 .actor{
-  position:absolute;left:50%;bottom:10.5%;height:55%;
+  position:absolute;left:50%;bottom:10%;height:60%;
   transform:translateX(-50%);z-index:2;pointer-events:none;
   transform-origin:50% 100%;will-change:transform;
   filter:drop-shadow(0 3px 3px rgba(96,62,124,.22));
