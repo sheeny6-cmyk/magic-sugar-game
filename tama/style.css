@@ -281,9 +281,9 @@ body{
 .tapbtn .sub{font-size:8.5px;line-height:1.2;color:#9a4a78;letter-spacing:.02em;text-align:center;}
 
 /* cafe / snack menu */
-.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;align-items:start;}
 .mcard{
-  position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:80px;
   padding:5px 2px 4px;border:2px solid var(--line-soft);border-radius:8px;
   background:linear-gradient(180deg,#fbf5ff,#f0e6fb);
   font-family:inherit;color:#5b3a67;
@@ -299,9 +299,9 @@ body{
 .mcard .tip{font-size:8px;color:#a98bc0;}
 
 /* closet */
-.wear{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+.wear{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:start;}
 .wcard{
-  display:flex;flex-direction:column;align-items:center;gap:2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:78px;
   padding:3px 1px 3px;border:2px solid var(--line-soft);border-radius:7px;
   background:linear-gradient(180deg,#fbf5ff,#efe4fa);font-family:inherit;color:#6a4a78;
   position:relative;overflow:hidden;
