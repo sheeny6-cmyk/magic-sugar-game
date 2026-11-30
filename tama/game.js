@@ -664,6 +664,7 @@
       sfxClear();
       paintAcc();
       updateHUD();
+      renderPanel();
     }, 640);
     setBanner('👑 발레왕국 슈가 공주 탄생!');
     $('#banner').classList.add('pop');
@@ -672,6 +673,7 @@
 
     setTimeout(() => {
       setBannerForTab();
+      renderPanel();
       say('드디어… 발레왕국의 슈가 공주가 됐어!', { say: true, hold: 5600 });
       openSheet({
         emoji: '👑',
