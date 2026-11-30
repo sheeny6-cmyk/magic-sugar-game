@@ -1938,13 +1938,12 @@
   paintSnd();
 
   // 모바일 브라우저 정책: 첫 사용자 터치에서 AudioContext를 깨우고 왈츠를 시작
-  let audioArmed = false;
+  // (잠금·앱 전환으로 컨텍스트가 멈추면 다음 터치에서 다시 깨웁니다)
   function armAudio() {
-    if (audioArmed) return;
-    audioArmed = true;
     if (!AU) return;
     AU.setMuted(!!S.mute);
-    if (!S.mute) AU.unlock();
+    if (S.mute) return;
+    if (!AU.isRunning() || !AU.isMusicOn()) AU.unlock();
   }
   ['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
     document.addEventListener(ev, armAudio, { passive: true }));

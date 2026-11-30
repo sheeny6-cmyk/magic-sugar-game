@@ -346,14 +346,17 @@ window.SugarAudio = (function () {
     }
   }
 
+  let hiddenPause = false;
   if (AC) {
     document.addEventListener('visibilitychange', function () {
       if (!ctx) return;
       if (document.hidden) {
+        if (musicOn) { hiddenPause = true; musicOn = false; }
         clearInterval(timer);
         timer = null;
       } else if (unlocked && !muted) {
-        startMusic();
+        try { if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); } catch (e) { }
+        if (hiddenPause) { hiddenPause = false; musicOn = false; startMusic(); }
       }
     });
   }
