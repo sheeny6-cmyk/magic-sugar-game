@@ -705,9 +705,9 @@
   // dx·k 는 머리 폭 대비, dy 는 이미지 높이 대비
   const ACC_STYLE = {
     study: { dx: 0.00, base: 'crown', dy: 0.000, k: 0.56 },
-    love: { dx: 0.27, base: 'crown', dy: 0.022, k: 0.60 },
+    love: { dx: 0.30, base: 'crown', dy: 0.004, k: 0.80 },
     rest: { dx: 0.00, base: 'eye', dy: 0.000, k: 0.92 },
-    food: { dx: 0.76, base: 'mid', dy: 0.000, k: 0.42 }
+    food: { dx: 0.17, base: 'mid', dy: 0.000, k: 0.50 }
   };
   const ACC_SVG = {
     study: `<svg viewBox="0 0 64 30" aria-hidden="true">
@@ -758,7 +758,7 @@
     if (!r.width) { evoAccEl.hidden = true; return; }
     const st = ACC_STYLE[S.evo] || ACC_STYLE.love;
     const baseY = st.base === 'eye' ? A.eye
-      : st.base === 'mid' ? A.band + 0.40 * (1 - A.band)
+      : st.base === 'mid' ? A.band + 0.46 * (1 - A.band)
         : A.crown;
     const cx = r.left - s.left + (A.x + st.dx * A.hw) * r.width;
     const cy = r.top - s.top + (baseY + st.dy) * r.height;
