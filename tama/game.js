@@ -489,7 +489,10 @@
   }
   function addGrow(n) {
     if (S.evo) return;
+    const before = S.grow;
     S.grow = clamp(S.grow + n, 0, 100);
+    if (before < 50 && S.grow >= 50) toast('성장 50% — 슈가가 자라고 있어요');
+    if (before < 80 && S.grow >= 80) toast('성장 80%! 곧 진화해요');
     if (S.grow >= 100) checkEvoSoon();
   }
   let evoTimer = null;
