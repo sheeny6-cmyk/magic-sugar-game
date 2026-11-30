@@ -746,6 +746,7 @@ body{
   background:#fff6e2;border:1.5px solid #efd9ab;border-radius:7px;padding:5px 6px;
 }
 .grow-next b{color:#a8721c;}
+.dximg{height:104px;width:auto;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 3px rgba(120,80,150,.18));}
 .titles p{margin:0 0 6px;font-size:10px;color:#7a5a86;line-height:1.45;}
 .titles b{color:#a8721c;}
 
@@ -759,7 +760,8 @@ body{
 .dex .pcard:not(.lock){border-color:#dcb45c;background:linear-gradient(180deg,#fffdf4,#fdf2dc);}
 .pcard .de{font-size:16px;}
 .pcard .dn{font-size:8.5px;letter-spacing:0;}
-.pcard .dt{font-size:7px;color:#a0708c;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pcard .dn{flex:none;}
+.pcard .dt{flex:1;min-width:0;font-size:7px;color:#a0708c;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
 /* 깜짝 2지선다 */
 .askcard{

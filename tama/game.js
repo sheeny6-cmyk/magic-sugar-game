@@ -1533,7 +1533,7 @@
         `<button class="dcard pcard${S.titles.length ? '' : ' lock'}${S.crown ? ' new' : ''}" data-dex="princess" type="button">
           <span class="de">${S.titles.length ? '👑' : '❔'}</span>
           <span class="dn pdn">${S.titles.length ? '발레왕국 슈가 공주' : '최종 엔딩 · ???'}</span>
-          <span class="dt">${S.titles.length ? S.titles.map(t => titleOf(t.evo) + ' · ' + t.gen + '세대').join(' / ') : '2단계 성장을 한 번 더 채우면'}</span>
+          <span class="dt">${S.titles.length ? S.titles.slice(-2).map(t => titleOf(t.evo) + ' · ' + t.gen + '세대').join(' / ') + (S.titles.length > 2 ? ' 외 ' + (S.titles.length - 2) : '') : '2단계 성장을 한 번 더 채우면'}</span>
         </button>` +
         `<button class="newbtn" id="newSugarBtn" type="button">🥚 새 슈가 키우기 (${S.gen}세대 → ${S.gen + 1}세대)</button>`;
     }
@@ -1561,7 +1561,8 @@
         sub: has ? `공주 칭호 ${has}개` : '성장 게이지를 두 번 채우면 열려요',
         crown: has > 0,
         body: has
-          ? `<p class="center crown-name">${CROWN.line} — 발레왕국 슈가 공주</p>` +
+          ? `<p class="center"><img class="dximg" src="assets/img/princess_front.png" alt="발레왕국 슈가 공주"></p>` +
+            `<p class="center crown-name">${CROWN.line} — 발레왕국 슈가 공주</p>` +
             `<div class="titles">` + S.titles.map(t =>
               `<p><b>👑 ${titleOf(t.evo)}</b><br>${t.gen}세대 · ${EVOS[t.evo].emoji} ${EVOS[t.evo].short} 슈가에서</p>`).join('') + `</div>`
           : `<p>1차 진화(성격) 뒤 <b>성장 게이지를 한 번 더</b> 채우면 대관식이 열려요.</p><p style="font-size:9.5px;color:#a481bb">성격에 따라 공주 칭호가 달라집니다.</p>`,
