@@ -413,30 +413,16 @@
     setTimeout(() => bar.classList.remove('shake'), 340);
   }
 
-  /* ---------------- 사운드 ---------------- */
-  let actx = null;
-  function tone(freq, dur, type, vol) {
-    if (S.mute) return;
-    try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.type = type || 'square';
-      o.frequency.value = freq;
-      g.gain.value = 0.0001;
-      o.connect(g); g.connect(actx.destination);
-      const t0 = actx.currentTime;
-      g.gain.exponentialRampToValueAtTime(vol || 0.035, t0 + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.start(t0); o.stop(t0 + dur + 0.02);
-    } catch (e) { }
-  }
-  const sfxPerfect = () => { tone(880, 0.09, 'square', 0.03); setTimeout(() => tone(1320, 0.12, 'square', 0.028), 70); };
-  const sfxMiss = () => tone(180, 0.16, 'triangle', 0.03);
-  const sfxTap = () => tone(520, 0.05, 'square', 0.022);
-  const sfxPet = () => tone(700, 0.06, 'sine', 0.02);
-  const sfxClear = () => [660, 880, 1100, 1320].forEach((f, i) => setTimeout(() => tone(f, 0.13, 'square', 0.03), i * 90));
-  const sfxEat = () => { tone(400, 0.07, 'triangle', 0.03); setTimeout(() => tone(600, 0.08, 'triangle', 0.03), 80); };
-  const sfxEvo = () => [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'square', 0.03), i * 120));
+  /* ---------------- 사운드 (오르골 왈츠 BGM + 효과음) ---------------- */
+  const AU = window.SugarAudio || null;
+  const sfx = n => { if (AU && !S.mute) AU.sfx(n); };
+  const sfxPerfect = () => sfx('perfect');
+  const sfxMiss = () => sfx('miss');
+  const sfxTap = () => sfx('tap');
+  const sfxPet = () => sfx('pet');
+  const sfxClear = () => sfx('clear');
+  const sfxEat = () => sfx('eat');
+  const sfxEvo = () => sfx('evo');
 
   /* ---------------- 말풍선 ---------------- */
   const bubble = $('#bubble');
@@ -661,7 +647,7 @@
       hearts(50, 28, 10);
       sparkles(50, 40, 22);
       flashGlow();
-      sfxClear();
+      sfx('crown');
       paintAcc();
       updateHUD();
       renderPanel();
@@ -1031,7 +1017,7 @@
     S.mood = clamp(S.mood + 2.4 * n, 0, 100);
     addTrait('love', 1.4 * n);
     addGrow(1.6 * n);
-    sfxTap();
+    sfx('clean');
     say(pick(LINES.clean), { say: true, hold: 2600 });
     setMsg(`바닥 정리 완료! ${n}개 치웠어요`);
     updateHUD();
@@ -1053,13 +1039,79 @@
     renderCareHot();
   }
 
-  /* ---------------- 연습 (원터치) ---------------- */
+  /* ---------------- 연습 · 리듬 미니게임 (음표·스텝 맞추기) ---------------- */
   function pickPose() {
     const list = poseKeys().filter(k => k !== lastPose);
     const k = pick(list);
     return k;
   }
-  function practice() {
+
+  const RH = {
+    active: false, notes: [], start: 0, endAt: 0, raf: 0, lastCount: '',
+    perfect: 0, good: 0, miss: 0, combo: 0, maxCombo: 0, coins: 0
+  };
+  const RH_PERFECT = 0.115; // 판정 윈도우 ±0.115s (모바일 터치 지연 감안)
+  const RH_GOOD = 0.245;    // ±0.245s
+  // 3/4 왈츠(100 BPM) 박자 위의 10개 음표 — 3,5,7,8.5,10,12,14,15.5,17,19박
+  const RH_CHART = [
+    { b: 3, l: 1 }, { b: 5, l: 0 }, { b: 7, l: 2 }, { b: 8.5, l: 1 },
+    { b: 10, l: 0 }, { b: 12, l: 2 }, { b: 14, l: 1 }, { b: 15.5, l: 0 },
+    { b: 17, l: 2 }, { b: 19, l: 1 }
+  ];
+  const RH_POSE_SD = ['plie', 'tendu', 'arabesque'];
+  const RH_POSE_PR = ['curtsy', 'releve', 'arabesque'];
+  const RH_BEAT_FALLBACK = 0.6;
+
+  let rhEl = null, rhTrackEl = null, rhNotesEl = null, rhJudgeEl = null, rhCountEl = null, rhComboEl = null;
+  let rhClockFn = () => (window.performance && performance.now ? performance.now() : Date.now()) / 1000;
+
+  function rhBt() {
+    return (AU && AU.isRunning()) ? AU.now() : rhClockFn();
+  }
+
+  function buildRhythm() {
+    if (rhEl) return;
+    rhEl = document.createElement('div');
+    rhEl.className = 'rhythm';
+    rhEl.id = 'rhythm';
+    rhEl.hidden = true;
+    rhEl.innerHTML =
+      '<div class="rh-head">' +
+        '<div class="rh-combo" id="rhCombo"><b>0</b><i>COMBO</i></div>' +
+        '<button class="rh-quit" id="rhQuit" type="button" aria-label="연습 그만하기">✕</button>' +
+      '</div>' +
+      '<div class="rh-track" id="rhTrack">' +
+        '<div class="rh-lanes" id="rhLanes">' +
+          '<button class="rh-lane l0" data-lane="0" type="button" aria-label="왼쪽 스텝"><span>좌</span></button>' +
+          '<button class="rh-lane l1" data-lane="1" type="button" aria-label="가운데 스텝"><span>중</span></button>' +
+          '<button class="rh-lane l2" data-lane="2" type="button" aria-label="오른쪽 스텝"><span>우</span></button>' +
+        '</div>' +
+        '<div class="rh-line" aria-hidden="true"></div>' +
+        '<div class="rh-notes" id="rhNotes"></div>' +
+      '</div>' +
+      '<div class="rh-judge" id="rhJudge" aria-hidden="true"></div>' +
+      '<div class="rh-count" id="rhCount" aria-hidden="true"></div>';
+    stage.appendChild(rhEl);
+    rhTrackEl = $('#rhTrack', rhEl);
+    rhNotesEl = $('#rhNotes', rhEl);
+    rhJudgeEl = $('#rhJudge', rhEl);
+    rhCountEl = $('#rhCount', rhEl);
+    rhComboEl = $('#rhCombo', rhEl);
+    $$('.rh-lane', rhEl).forEach(function (btn) {
+      const lane = +btn.dataset.lane;
+      btn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        tapLane(lane);
+      });
+    });
+    $('#rhQuit', rhEl).addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      finishRhythm(true);
+    });
+  }
+
+  function startRhythm() {
+    if (RH.active) return;
     touch();
     if (sleeping) { wakeUp(true); return; }
     if (S.hunger < 14) {
@@ -1070,66 +1122,279 @@
       updateHUD(); save();
       return;
     }
-    const badFull = S.full >= 2 && Math.random() < 0.8;
-    const badCramp = crampOn();
-    const key = pickPose();
-    const P = poseSet()[key] || poseSet()[firstPose()];
+    if (AU && !AU.isRunning() && AU.unlock) AU.unlock().then(beginRhythm, beginRhythm);
+    else beginRhythm();
+  }
+
+  function pickClock() {
+    if (AU && AU.isRunning()) return function () { return AU.now(); };
+    const p0 = (window.performance && performance.now ? performance.now() : Date.now()) / 1000;
+    return function () {
+      const t = (window.performance && performance.now ? performance.now() : Date.now()) / 1000;
+      return t - p0;
+    };
+  }
+
+  function beginRhythm() {
+    if (RH.active) return;
+    buildRhythm();
+    closeAsk();
+    hideBubble();
+    RH.active = true;
+    RH.perfect = RH.good = RH.miss = RH.combo = RH.maxCombo = RH.coins = 0;
+    RH.lastCount = '';
+    window.__rhCombo = 0;
+    rhClockFn = pickClock();
+    const audio = !!(AU && AU.isRunning());
+    // 왈츠 박자 위에서 시작 → 음표가 배경음악 박자와 함께 떨어집니다
+    RH.start = audio ? AU.nextBeat() + 0.02 : rhClockFn() + 0.4;
+    const beat = audio ? AU.beat() : RH_BEAT_FALLBACK;
+    RH.notes = RH_CHART.map(function (c) {
+      const el = document.createElement('div');
+      el.className = 'rh-note l' + c.l;
+      el.innerHTML = '<span class="rh-chip">♪</span>';
+      el.style.left = (((c.l + 0.5) / 3) * 100) + '%';
+      el.style.opacity = '0';
+      el.style.transform = 'translate(-50%,-50%) translateY(0px)';
+      rhNotesEl.appendChild(el);
+      return { lane: c.l, time: RH.start + c.b * beat, el: el, done: false, kind: '' };
+    });
+    RH.endAt = RH.notes[RH.notes.length - 1].time + 1.3;
+    rhComboEl.classList.remove('on', 'bump');
+    const cb = $('b', rhComboEl);
+    if (cb) cb.textContent = '0';
+    rhJudgeEl.className = 'rh-judge';
+    rhJudgeEl.textContent = '';
+    rhCountEl.className = 'rh-count on';
+    rhCountEl.textContent = '3';
+    rhEl.hidden = false;
+    rhEl.setAttribute('aria-hidden', 'false');
+    stage.classList.add('playing');
+    setMsg('음표에 맞춰 스텝! 🎵');
+    const bb = $('#pracBtn');
+    if (bb) { bb.classList.add('busy'); const bl = $('.bl', bb); if (bl) bl.innerHTML = '<span class="be">🎵</span>연습 중…'; }
+    sfx('count');
+    cancelAnimationFrame(RH.raf);
+    RH.raf = requestAnimationFrame(rhFrame);
+  }
+
+  function rhFrame() {
+    if (!RH.active) return;
+    const t = rhClockFn();
+    const H = rhTrackEl.clientHeight || 260;
+    const yLine = H * 0.78;
+    const yTop = Math.max(-26, yLine - H * 0.6);
+    const travel = clamp(H * 0.0011, 0.9, 1.5);
+    let i, n, dt, y;
+    for (i = 0; i < RH.notes.length; i++) {
+      n = RH.notes[i];
+      if (n.done) continue;
+      dt = n.time - t;
+      y = yLine - (dt / travel) * (yLine - yTop);
+      n.el.style.opacity = clamp((y - (yTop - 26)) / 30, 0, 1).toFixed(2);
+      n.el.style.transform = 'translate(-50%,-50%) translateY(' + y.toFixed(1) + 'px)';
+      n.el.classList.toggle('near', Math.abs(dt) < 0.16);
+      if (dt < -RH_GOOD) missNote(n);
+    }
+
+    // 준비 카운트 (왈츠 박자에 맞춰 3·2·1)
+    const el = t - RH.start;
+    let txt = '';
+    if (el < 0.5) txt = '3';
+    else if (el < 1.1) txt = '2';
+    else if (el < 1.6) txt = '1';
+    else if (el < 1.95) txt = 'GO!';
+    if (txt !== RH.lastCount) {
+      const prev = RH.lastCount;
+      RH.lastCount = txt;
+      rhCountEl.textContent = txt;
+      rhCountEl.className = 'rh-count' + (txt ? ' on' : '') + (txt === 'GO!' ? ' go' : '');
+      if (prev && txt && txt !== 'GO!') sfx('count');
+      if (txt === 'GO!') sfx('go');
+    }
+
+    if (t > RH.endAt) { finishRhythm(false); return; }
+    RH.raf = requestAnimationFrame(rhFrame);
+  }
+
+  function tapLane(lane) {
+    if (!RH.active) return;
+    const btn = rhEl ? $('.rh-lane.l' + lane, rhEl) : null;
+    if (btn) {
+      btn.classList.add('tap');
+      setTimeout(function () { btn.classList.remove('tap'); }, 130);
+    }
+    const t = rhClockFn();
+    if (t < RH.start - 0.2) return;
+    let best = null, bd = 9;
+    for (let i = 0; i < RH.notes.length; i++) {
+      const n = RH.notes[i];
+      if (n.done || n.lane !== lane) continue;
+      const d = Math.abs(t - n.time);
+      if (d < bd) { bd = d; best = n; }
+    }
+    if (!best || bd > RH_GOOD) { sfx('tap'); return; }
+    resolveNote(best, bd <= RH_PERFECT ? 'perfect' : 'good');
+  }
+
+  function resolveNote(n, kind) {
+    n.done = true;
+    n.kind = kind;
+    if (kind === 'perfect') { RH.perfect++; RH.coins += 3; }
+    else { RH.good++; RH.coins += 2; }
+    RH.combo++;
+    RH.maxCombo = Math.max(RH.maxCombo, RH.combo);
+    window.__rhCombo = RH.combo;
+    n.el.classList.remove('near');
+    n.el.classList.add('hit', kind);
+    setTimeout(function () { n.el.style.opacity = '0'; }, 250);
+    showJudge(kind);
+    updateCombo();
+    sfx(kind);
+    danceStep(n.lane, kind);
+  }
+
+  function missNote(n) {
+    n.done = true;
+    n.kind = 'miss';
+    RH.miss++;
+    RH.combo = 0;
+    n.el.classList.remove('near');
+    n.el.classList.add('miss');
+    setTimeout(function () { n.el.style.opacity = '0'; }, 200);
+    showJudge('miss');
+    updateCombo();
+    sfx('miss');
+  }
+
+  function showJudge(kind) {
+    if (!rhJudgeEl) return;
+    rhJudgeEl.textContent = kind === 'perfect' ? 'PERFECT' : kind === 'good' ? 'GOOD' : 'MISS';
+    rhJudgeEl.className = 'rh-judge ' + kind;
+    void rhJudgeEl.offsetWidth;
+    rhJudgeEl.classList.add('show');
+  }
+
+  function updateCombo() {
+    if (!rhComboEl) return;
+    const b = $('b', rhComboEl);
+    if (b) b.textContent = RH.combo;
+    rhComboEl.classList.toggle('on', RH.combo >= 2);
+    if (RH.combo >= 2) {
+      rhComboEl.classList.remove('bump');
+      void rhComboEl.offsetWidth;
+      rhComboEl.classList.add('bump');
+    }
+  }
+
+  function danceStep(lane, kind) {
+    if (sleeping) return;
+    const set = princess() ? RH_POSE_PR : RH_POSE_SD;
+    let key = set[clamp(lane | 0, 0, 2)] || set[1];
+    if (RH.combo > 0 && RH.combo % 5 === 0) key = princess() ? 'attitude' : 'portdebras';
     setPose(key);
+    if (kind === 'perfect' && RH.combo % 3 === 0) flashGlow();
+  }
 
-    let kind = 'ok';
-    if (badFull || badCramp) kind = 'flub';
-    else {
-      const r = Math.random();
-      kind = r < 0.14 ? 'great' : r < 0.78 ? 'ok' : 'flub';
+  function finishRhythm(quit) {
+    if (!RH.active) return;
+    RH.active = false;
+    cancelAnimationFrame(RH.raf);
+    RH.raf = 0;
+    if (rhEl) { rhEl.hidden = true; rhEl.setAttribute('aria-hidden', 'true'); }
+    stage.classList.remove('playing');
+    RH.notes.forEach(function (n) { if (n.el) n.el.remove(); });
+    RH.notes = [];
+    const bb = $('#pracBtn');
+    if (bb) bb.classList.remove('busy');
+    if (!sleeping) { setAnim('idle'); setPose(firstPose()); }
+    if (quit) {
+      setMsg('연습을 그만뒀어요. 다시 할까요?');
+      renderPanel();
+      return;
     }
+    rewardRhythm();
+  }
 
-    if (kind === 'great') {
-      S.coins += 6;
-      S.mood = clamp(S.mood + 3.2, 0, 100);
-      addExp(1); addTrait('study', 4); addGrow(4);
-      floatText('대성공!', 50, 20, 'big gold', 1600);
-      burst(50, 34, 18);
-      hearts(50, 30, 3);
-      flashGlow(); sfxPerfect(); heartFly();
-      setAnim('spin', 1000, () => setPose(key));
-      say(P.name + ' · ' + pick(princess() ? PLINES.ok : LINES.practice_great), { say: true, hold: 2500 });
-      setMsg('대성공! 별사탕 +6');
-    } else if (kind === 'ok') {
-      S.coins += 3;
-      S.mood = clamp(S.mood + 1.8, 0, 100);
-      addExp(1); addTrait('study', 3); addGrow(3);
-      sparkles(50, 36, 8);
-      hearts(50, 34, 2);
-      sfxTap();
-      say(P.name + ' · ' + pick(princess() ? PLINES.ok : LINES.practice_ok), { say: true, hold: 2400 });
-      setMsg('연습 완료! 별사탕 +3');
-    } else {
-      S.coins += 1;
-      S.mood = clamp(S.mood - 1.2, 0, 100);
-      addTrait('study', 2); addGrow(2);
-      floatText('앗!', 50, 24, '', 1000);
-      sfxMiss(); shakeBar();
-      const pool = badFull ? LINES.practice_bad_full : badCramp ? LINES.practice_bad_cramp : LINES.practice_flub;
-      say(pick(pool), { say: true, hold: 2800 });
-      setMsg(badFull ? '배불러서 동작이 안 나와요. 💆 달래주기!'
-        : badCramp ? '다리에 쥐가 났어요. 💆 달래주기!'
-          : '삐끗! 다음엔 잘할 거예요');
-    }
+  function rewardRhythm() {
+    const total = RH_CHART.length;
+    const hits = RH.perfect + RH.good;
+    const acc = total ? (RH.perfect + RH.good * 0.6) / total : 0;
+    const comboBonus = Math.floor(RH.maxCombo / 5);
+    const coins = RH.coins + comboBonus;
+    const rank = (acc >= 0.92 && RH.miss === 0) ? 'S' : acc >= 0.75 ? 'A' : acc >= 0.5 ? 'B' : 'C';
+    const growPts = 0.6 * RH.perfect + 0.32 * RH.good;
 
-    S.sweat = clamp(S.sweat + (kind === 'great' ? 20 : kind === 'ok' ? 15 : 11), 0, 100);
-    S.sore = clamp(S.sore + (kind === 'flub' ? 2.6 : 1.2), 0, 100);
-    S.hunger = clamp(S.hunger - 1.6, 0, 100);
+    S.coins += coins;
     S.prac++;
+    S.sweat = clamp(S.sweat + 18, 0, 100);
+    S.sore = clamp(S.sore + 2.2, 0, 100);
+    S.hunger = clamp(S.hunger - 2, 0, 100);
+    addExp(2);
+    addTrait('study', 5);
+    addGrow(growPts);
+    if (hits >= total - 1) S.mood = clamp(S.mood + 4, 0, 100);
+    else if (hits <= total / 2) S.mood = clamp(S.mood - 1, 0, 100);
 
+    if (rank === 'S') {
+      sfxClear(); flashGlow(); burst(50, 40, 18); hearts(50, 32, 5);
+      setAnim('spin', 1050, () => setPose(princess() ? 'releve' : 'portdebras'));
+      setTimeout(() => { if (!sleeping && !RH.active && now() - lastPoseAt > 3000) setPose(firstPose()); }, 3300);
+    } else if (hits > 0) {
+      sfxTap(); sparkles(50, 44, 8);
+    }
     if (!crampOn() && S.sore > 42 && Math.random() < 0.26) triggerCramp();
-    if (kind !== 'flub' && Math.random() < 0.16) spawnMess('shoe');
+    if (hits >= total - 2 && Math.random() < 0.18) spawnMess('shoe');
 
-    if (S.prac >= 5) finishSet();
-
+    const line = rank === 'S' ? pick(princess() ? PLINES.ok : LINES.practice_great)
+      : hits >= total * 0.6 ? pick(princess() ? PLINES.ok : LINES.practice_ok)
+        : pick(LINES.practice_flub);
+    say(RH.miss === 0 ? '한 번도 안 놓쳤어! ' + line : line, { say: true, hold: 3400 });
+    setMsg('연습 완료! PERFECT ' + RH.perfect + ' · 별사탕 +' + coins);
+    toast('연습 완료! 별사탕 +' + coins);
     updateHUD();
     renderPanel();
     save();
+
+    const evoPending = !S.crown && S.grow >= 100;
+    if (!evoPending) {
+      const snap = { perfect: RH.perfect, good: RH.good, miss: RH.miss, maxCombo: RH.maxCombo, coins: coins, growPts: growPts };    
+      setTimeout(() => openResultSheet(rank, snap, total), 340);
+    }
   }
+
+  function openResultSheet(rank, r, total) {
+    const emo = { S: '🌟', A: '✨', B: '💗', C: '🎀' }[rank] || '🎀';
+    const line = {
+      S: '완벽한 발레 스텝! 박수 받을 만해.',
+      A: '아주 좋아요. 이 기세로 한 번 더!',
+      B: '리듬이 붙었어요. 조금만 더!',
+      C: '오늘은 몸이 리듬을 찾는 중이에요.'
+    }[rank];
+    const grow = Math.round(r.growPts * GROW_MULT);
+    const row = (k, v, c) => '<div class="rhrow"><span class="rk ' + (c || '') + '">' + k + '</span><b>' + v + '</b></div>';
+    openSheet({
+      emoji: emo,
+      title: '연습 결과 · ' + rank,
+      sub: line,
+      body: '<div class="rhres">' +
+        row('PERFECT', r.perfect, 'pf') + row('GOOD', r.good, 'gd') +
+        row('MISS', r.miss, 'ms') + row('최고 콤보', r.maxCombo) +
+        row('별사탕', '+' + r.coins, 'cn') + row('성장 게이지', '+' + grow + '%', 'gw') +
+        '</div>' +
+        '<p class="center" style="font-size:9.5px;color:#a481bb;margin:2px 0 0">오늘 연습 ' + (S.prac) + '/5 · 음표 ' + total + '개</p>',
+      btns: [
+        { label: '한 번 더!', pri: true, fn: function () { closeSheet(); setTimeout(startRhythm, 240); } },
+        {
+          label: '그만두기', ghost: true, fn: function () {
+            closeSheet();
+            if (S.prac >= 5) finishSet(); else maybeAsk(0.3);
+          }
+        }
+      ]
+    });
+  }
+
   function finishSet() {
     S.prac = 0;
     S.clears++;
@@ -1149,6 +1414,7 @@
     setTimeout(() => $('#banner').classList.remove('pop'), 500);
     toast('5동작 완료! 별사탕 +8');
     setMsg('오늘 연습 완료! 별사탕 +8');
+    save();
     setTimeout(() => { if (!sleeping) setBannerForTab(); }, 2200);
     say(pick(princess()
       ? ['오늘의 무대는 완벽했어. 박수는 나중에 받을게.', '공주의 하루는 이렇게 끝나. 뿌듯해.', '이 기품, 하루 만에 안 생기지. 계속 가자.']
@@ -1281,7 +1547,7 @@
     }
     hearts(50, 34, 3);
     flashGlow();
-    sfxClear();
+    sfx('wash');
     setAnim('jump', 950, () => setPose(lastPose));
     say(pick(princess() ? PRI.bath : LINES.bath), { say: true, hold: 3000 });
     maybeAsk(0.12);
@@ -1421,9 +1687,10 @@
     let dots = '';
     for (let i = 0; i < 5; i++) dots += `<i class="${i < S.prac ? 'on' : ''}"></i>`;
     const hint = sleeping ? '토슈즈 매만지며 쉬는 중' :
-      crampOn() ? '지금은 다리에 쥐가 났어요' :
-        S.full >= 2 ? '배불러서 동작이 잘 안 나와요' :
-          S.hunger < 14 ? '배고파서 연습이 안 돼요' : '누르면 바로 동작!';
+      RH.active ? '음표에 맞춰 스텝 중! 🎵' :
+        crampOn() ? '지금은 다리에 쥐가 났어요' :
+          S.full >= 2 ? '배불러서 동작이 잘 안 나와요' :
+            S.hunger < 14 ? '배고파서 연습이 안 돼요' : '음표에 맞춰 스텝!';
     panel.innerHTML =
       `<div class="pracrow">
         <div class="pnow">
@@ -1432,11 +1699,11 @@
         </div>
         <div class="pdots">${dots}</div>
       </div>
-      <button class="bigbtn" id="pracBtn" type="button">
-        <span class="bl"><span class="be">🩰</span>연습하기</span>
-        <em>${S.prac}/5 · 누르면 바로 동작</em>
+      <button class="bigbtn" id="pracBtn" type="button"${RH.active ? ' disabled' : ''}>
+        <span class="bl"><span class="be">🎵</span>${RH.active ? '연습 중…' : '무대 연습 시작'}</span>
+        <em>${RH.active ? '판정선에 맞춰 탭!' : '음표 10개 · 3/4 왈츠 리듬'}</em>
       </button>`;
-    $('#pracBtn').addEventListener('click', practice);
+    $('#pracBtn').addEventListener('click', startRhythm);
     updateHUD();
   }
 
@@ -1615,7 +1882,7 @@
 
   /* ---------------- 화면 ---------------- */
   function setTab(tab) {
-    if (UI.tab === tab) return;
+    if (UI.tab === tab || RH.active) return;
     touch();
     UI.tab = tab;
     $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -1662,15 +1929,30 @@
     S.mute = !S.mute;
     paintSnd();
     save();
-    if (!S.mute) tone(880, 0.08, 'square', 0.03);
-    toast(S.mute ? '소리를 껐어요' : '소리를 켰어요');
+    if (AU) {
+      AU.setMuted(!!S.mute);
+      if (!S.mute) AU.unlock().then(() => sfx('tap'));
+    }
+    toast(S.mute ? '소리를 껐어요' : '♪ 오르골 왈츠를 켰어요');
   });
   paintSnd();
+
+  // 모바일 브라우저 정책: 첫 사용자 터치에서 AudioContext를 깨우고 왈츠를 시작
+  let audioArmed = false;
+  function armAudio() {
+    if (audioArmed) return;
+    audioArmed = true;
+    if (!AU) return;
+    AU.setMuted(!!S.mute);
+    if (!S.mute) AU.unlock();
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, armAudio, { passive: true }));
 
   let touchX = null;
   stage.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
   stage.addEventListener('touchend', e => {
-    if (touchX == null) return;
+    if (touchX == null || RH.active) { touchX = null; return; }
     const dx = e.changedTouches[0].clientX - touchX;
     touchX = null;
     if (Math.abs(dx) < 50) return;
@@ -1681,10 +1963,19 @@
   }, { passive: true });
 
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key === 'Escape') {
+      if (RH.active) { finishRhythm(true); return; }
+      closeSheet(); return;
+    }
+    if (RH.active) {
+      if (e.code === 'Space' || e.code === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); tapLane(1); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); tapLane(0); return; }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); tapLane(2); return; }
+      return;
+    }
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
-      if (UI.tab === 'lesson') practice();
+      if (UI.tab === 'lesson') startRhythm();
     }
     if (e.key === '1') setTab('feed');
     if (e.key === '2') setTab('lesson');
@@ -1710,7 +2001,7 @@
   }, 15000);
 
   setInterval(() => {
-    if (document.hidden || sleeping) return;
+    if (document.hidden || sleeping || RH.active) return;
     const r = Math.random();
     if (r < 0.34 && S.hunger < 30) say(pick(LINES.hungry), { say: true, hold: 3200 });
     else if (r < 0.5 && S.sweat >= 60) say(pick(LINES.sweaty), { say: true, hold: 3200 });
@@ -1723,7 +2014,7 @@
   }, 14000);
 
   setInterval(() => {
-    if (document.hidden || sleeping) return;
+    if (document.hidden || sleeping || RH.active) return;
     if (now() - lastAct > 150000) startNap(true);
   }, 20000);
 
@@ -1733,7 +2024,7 @@
   }, 1500);
 
   setInterval(() => {
-    if (document.hidden || sleeping) return;
+    if (document.hidden || sleeping || RH.active) return;
     if (S.evo && Math.random() < 0.8) sparkles(50 + rnd(-20, 20), 46 + rnd(-16, 16), 1);
     if (Math.random() < 0.35) {
       setAnim('jump', 900, () => setPose(lastPose));
@@ -1771,12 +2062,14 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      decay();
-      updateHUD();
-      renderPanel();
-      if (S.grow >= 100 && !S.evo && !S.crown) checkEvoSoon();
+    if (document.hidden) {
+      if (RH.active) finishRhythm(true);
+      return;
     }
+    decay();
+    updateHUD();
+    renderPanel();
+    if (S.grow >= 100 && !S.evo && !S.crown) checkEvoSoon();
   });
 
   boot();

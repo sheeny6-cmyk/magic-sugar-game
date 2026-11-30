@@ -794,3 +794,141 @@ body{
   .ask-q{font-size:10.5px;}
   .dex{height:60px;}
 }
+
+/* ================= 연습 리듬 미니게임 (음표·스텝) ================= */
+.rhythm{
+  position:absolute;inset:0;z-index:8;overflow:hidden;
+  background:linear-gradient(180deg,rgba(96,62,128,.22),rgba(96,62,128,.08) 34%,rgba(120,80,150,.34));
+  animation:rhIn .18s ease-out;
+}
+.rhythm[hidden]{display:none;}
+@keyframes rhIn{from{opacity:0}to{opacity:1}}
+
+.rh-head{
+  position:absolute;left:0;right:0;top:2px;z-index:6;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:0 4px;pointer-events:none;
+}
+.rh-combo{display:flex;flex-direction:column;line-height:1;opacity:0;transition:opacity .18s;}
+.rh-combo.on{opacity:1;}
+.rh-combo b{
+  font-weight:400;font-size:20px;color:#fff;letter-spacing:.02em;
+  text-shadow:0 2px 0 #c2407e,0 0 9px rgba(255,160,214,.95);
+}
+.rh-combo i{font-style:normal;font-size:7px;letter-spacing:.12em;color:#ffe2f0;text-shadow:0 1px 0 #b23a6e;}
+.rh-combo.bump b{animation:rhComboBump .22s ease-out;}
+@keyframes rhComboBump{0%{transform:scale(1)}45%{transform:scale(1.3)}100%{transform:scale(1)}}
+.rh-quit{
+  pointer-events:auto;width:24px;height:24px;padding:0;border-radius:7px;
+  border:2px solid var(--line);background:rgba(255,248,253,.92);color:#8a6fb4;
+  font-family:inherit;font-size:10px;line-height:1;
+  box-shadow:inset 0 0 0 1.5px #fffaff;
+}
+.rh-quit:active{transform:translateY(1px);}
+
+.rh-track{position:absolute;inset:0;}
+.rh-lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);z-index:2;}
+.rh-lane{
+  position:relative;display:block;padding:0;border:0;background:transparent;
+  font-family:inherit;touch-action:manipulation;
+}
+.rh-lane + .rh-lane{box-shadow:inset 1px 0 0 rgba(255,255,255,.14);}
+.rh-lane span{
+  position:absolute;left:0;right:0;top:calc(78% + 32px);
+  text-align:center;font-size:8px;letter-spacing:.12em;
+  color:rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(110,54,102,.5);
+}
+.rh-lane::before{
+  content:'';position:absolute;left:14%;right:14%;top:calc(78% + 5px);height:22px;
+  border-radius:8px;opacity:.68;transition:opacity .12s;
+}
+.rh-lane.l0::before{background:linear-gradient(180deg,rgba(255,143,195,.5),rgba(255,143,195,.14));}
+.rh-lane.l1::before{background:linear-gradient(180deg,rgba(190,156,240,.5),rgba(190,156,240,.14));}
+.rh-lane.l2::before{background:linear-gradient(180deg,rgba(127,208,180,.5),rgba(127,208,180,.14));}
+.rh-lane.tap::before{opacity:1;}
+.rh-lane.tap span{color:#fff;}
+
+.rh-line{position:absolute;left:2.5%;right:2.5%;top:78%;height:0;z-index:3;pointer-events:none;}
+.rh-line::before{
+  content:'';position:absolute;left:0;right:0;top:-4px;height:8px;border-radius:5px;
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,208,235,.8));
+  box-shadow:0 0 8px rgba(255,150,210,.85),0 2px 0 rgba(146,54,108,.24);
+}
+.rh-line::after{
+  content:'';position:absolute;left:-2%;right:-2%;top:-14px;height:28px;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,172,216,.3),rgba(255,172,216,0) 72%);
+}
+
+.rh-notes{position:absolute;inset:0;z-index:4;pointer-events:none;}
+.rh-note{position:absolute;top:0;width:30px;height:30px;will-change:transform;}
+.rh-chip{
+  position:absolute;inset:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:#fff;
+  border:2px solid rgba(255,255,255,.95);
+  box-shadow:0 3px 0 rgba(110,54,102,.42),inset 0 -3px 0 rgba(255,255,255,.3);
+}
+.rh-note.l0 .rh-chip{background:radial-gradient(circle at 35% 28%,#ffd2e6,#f47fb8);}
+.rh-note.l1 .rh-chip{background:radial-gradient(circle at 35% 28%,#e4d6ff,#a97fe4);}
+.rh-note.l2 .rh-chip{background:radial-gradient(circle at 35% 28%,#d5f8eb,#78c9b0);}
+.rh-note.near .rh-chip{
+  transform:scale(1.1);
+  box-shadow:0 0 11px rgba(255,255,255,.9),0 3px 0 rgba(110,54,102,.42);
+}
+.rh-note.hit .rh-chip{animation:rhHit .26s ease-out forwards;}
+.rh-note.miss .rh-chip{animation:rhMiss .22s ease-out forwards;}
+@keyframes rhHit{0%{transform:scale(1)}45%{transform:scale(1.55);opacity:1}100%{transform:scale(.4);opacity:0}}
+@keyframes rhMiss{to{opacity:0;transform:translateY(7px) scale(.78);filter:grayscale(.8)}}
+
+.rh-judge{
+  position:absolute;left:0;right:0;top:calc(78% - 50px);z-index:6;
+  text-align:center;pointer-events:none;opacity:0;
+  font-size:18px;letter-spacing:.09em;
+}
+.rh-judge.show{animation:rhJudge .62s ease-out forwards;}
+.rh-judge.perfect{color:#fff6cf;text-shadow:0 0 12px rgba(255,214,120,1),0 2px 0 #cf8a17;}
+.rh-judge.good{color:#dcfff1;text-shadow:0 2px 0 #1f8f6d,0 0 8px rgba(120,240,200,.8);}
+.rh-judge.miss{color:#efdcff;text-shadow:0 2px 0 #5f3f84;}
+@keyframes rhJudge{
+  0%{opacity:0;transform:scale(.55)}
+  18%{opacity:1;transform:scale(1.14)}
+  62%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(.96) translateY(-10px)}
+}
+
+.rh-count{
+  position:absolute;left:50%;top:15%;z-index:6;pointer-events:none;
+  display:inline-block;padding:3px 15px 5px;border-radius:12px;
+  background:rgba(92,52,120,.52);border:2px solid rgba(255,255,255,.5);
+  font-size:28px;line-height:1.1;color:#fff;letter-spacing:.08em;
+  opacity:0;transform:translateX(-50%);transition:opacity .12s;
+  text-shadow:0 2px 0 rgba(150,40,100,.75);
+}
+.rh-count.on{opacity:1;}
+.rh-count.go{color:#fff7d2;font-size:20px;background:rgba(176,110,20,.62);border-color:#fff3c9;}
+
+/* 결과 카드 */
+.rhres{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 6px;}
+.rhrow{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  padding:4px 7px;border:1.5px solid #dcc9f0;border-radius:7px;
+  background:#fbf6ff;font-size:9.5px;color:#7a5a86;
+}
+.rhrow b{font-size:11px;color:#6b3f72;font-weight:400;}
+.rhrow .rk.pf{color:#c98a12;}
+.rhrow .rk.gd{color:#3d9a7c;}
+.rhrow .rk.ms{color:#a390b5;}
+.rhrow .rk.cn{color:#b0823a;}
+.rhrow .rk.gw{color:#4f9c78;}
+
+.bigbtn.busy{background:linear-gradient(180deg,#efe6fb,#e2d3f6);border-color:var(--line-soft);
+  color:#8a6fb4;box-shadow:inset 0 0 0 2px #fff8ff,0 3px 0 #c2aede;}
+
+/* 게임 중에는 무대 위 잡동사니를 가려 판정선만 보이게 */
+.stage.playing .badges,
+.stage.playing .restbtn,
+.stage.playing .objs,
+.stage.playing .bubble{opacity:0;transition:opacity .18s;pointer-events:none;}
+.rh-judge.perfect{text-shadow:0 2px 0 rgba(150,90,10,.9),2px 0 0 rgba(150,90,10,.6),-2px 0 0 rgba(150,90,10,.6),0 -2px 0 rgba(150,90,10,.6),0 0 12px rgba(255,214,120,1);}
+.rh-judge.good{text-shadow:0 2px 0 rgba(16,90,66,.9),2px 0 0 rgba(16,90,66,.55),-2px 0 0 rgba(16,90,66,.55),0 -2px 0 rgba(16,90,66,.55);}
+.rh-judge.miss{text-shadow:0 2px 0 rgba(70,40,100,.95),2px 0 0 rgba(70,40,100,.6),-2px 0 0 rgba(70,40,100,.6),0 -2px 0 rgba(70,40,100,.6);}
