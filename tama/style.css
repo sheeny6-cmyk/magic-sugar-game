@@ -651,11 +651,11 @@ body{
 
 /* --- 진화 오라 / 장식 --- */
 .aura{
-  position:absolute;left:50%;bottom:4%;width:98%;height:78%;transform:translateX(-50%);
+  position:absolute;left:50%;bottom:6%;width:84%;height:72%;transform:translateX(-50%);
   z-index:1;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .6s;
-  filter:blur(1px);
+  filter:blur(2px);
 }
-.aura.on{opacity:.85;animation:auraBreath 4.2s ease-in-out infinite;}
+.aura.on{opacity:1;animation:auraBreath 4.2s ease-in-out infinite;}
 @keyframes auraBreath{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
 .evoacc{
   position:absolute;left:50%;bottom:64%;z-index:4;font-size:19px;line-height:1;
@@ -722,8 +722,8 @@ body{
 }
 .pnow img{height:46px;width:auto;display:block;transform-origin:50% 100%;}
 .pnow span{font-size:11px;color:#6a4a78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pdots{display:flex;flex-wrap:wrap;gap:3px;width:40px;flex:none;justify-content:flex-end;}
-.pdots i{width:8px;height:8px;border-radius:2px;background:#eadcf3;box-shadow:inset 0 0 0 1px #d3bfe6;display:block;}
+.pdots{display:flex;flex-direction:column;gap:3px;flex:none;justify-content:center;}
+.pdots i{width:10px;height:6px;border-radius:2px;background:#eadcf3;box-shadow:inset 0 0 0 1px #d3bfe6;display:block;}
 .pdots i.on{background:var(--pink);box-shadow:inset 0 0 0 1px var(--pink-deep);}
 .bigbtn{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;

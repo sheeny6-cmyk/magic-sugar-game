@@ -433,7 +433,7 @@
 
     if (S.evo) {
       const c = EVOS[S.evo].color;
-      auraEl.style.background = `radial-gradient(closest-side, rgba(${c},.55), rgba(${c},.16) 58%, rgba(${c},0) 74%)`;
+      auraEl.style.background = `radial-gradient(closest-side, rgba(${c},.5), rgba(${c},.26) 52%, rgba(${c},.06) 72%, rgba(${c},0) 84%)`;
       auraEl.classList.add('on');
       evoAccEl.hidden = false;
       evoAccEl.textContent = EVOS[S.evo].emoji;
@@ -1368,6 +1368,7 @@
 
   setInterval(() => {
     if (document.hidden || sleeping) return;
+    if (S.evo && Math.random() < 0.8) sparkles(50 + rnd(-20, 20), 46 + rnd(-16, 16), 1);
     if (Math.random() < 0.35) {
       setAnim('jump', 900, () => setPose(lastPose));
       sparkles(50, 60, 3);
