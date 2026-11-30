@@ -68,15 +68,16 @@
     feed: ['잘 먹었습니다…', '이제 힘 났어!', '고마워, 최고야.']
   };
 
-  /* ---------------- 포즈 (원본 그림 + 움직임) ---------------- */
+  /* ---------------- 포즈 (동작별 실제 그림 + 살짝 움직임) ---------------- */
   const POSES = {
-    bonjour: { name: '봉쥬르', sub: '인사', view: 'front', anim: 'bow', tile: 'rotate(0deg) scale(1)' },
-    plie: { name: '플리에', sub: '무릎 굽히기', view: 'front', anim: 'plie', tile: 'scaleX(1.05) scaleY(.93) translateY(3%)' },
-    tendu: { name: '탕뒤', sub: '발 뻗기', view: 'side', anim: 'tendu', tile: 'rotate(-4deg) translateX(3%)' },
-    arabesque: { name: '아라베스크', sub: '한 다리로', view: 'side', anim: 'arabesque', tile: 'rotate(-13deg) translateY(-2%)' },
-    portdebras: { name: '포르 드 브라', sub: '팔 우아하게', view: 'back', anim: 'sway', tile: 'rotate(3deg)' }
+    bonjour: { name: '봉쥬르', sub: '인사', sprite: 'front', anim: 'bow', tile: 'none' },
+    plie: { name: '플리에', sub: '무릎 굽히기', sprite: 'plie', anim: 'plie', tile: 'none' },
+    tendu: { name: '탕뒤', sub: '발 뻗기', sprite: 'tendu', anim: 'tendu', tile: 'none' },
+    arabesque: { name: '아라베스크', sub: '한 다리로', sprite: 'arabesque', anim: 'arabesque', tile: 'none' },
+    portdebras: { name: '포르 드 브라', sub: '팔 우아하게', sprite: 'portdebras', anim: 'sway', tile: 'none' }
   };
   const POSE_KEYS = Object.keys(POSES);
+  const SPRITES = ['front', 'plie', 'tendu', 'arabesque', 'portdebras'];   // front = 봉쥬르(기본 자세)
 
   /* ---------------- 상태 ---------------- */
   const KEY = 'sugatama.v1';
@@ -111,48 +112,55 @@
   const expNeed = lv => [0, 6, 12, 20, 30][clamp(lv, 1, 5)] || 999;
 
   /* ---------------- 캐릭터 스프라이트 ---------------- */
-  const VIEW_FILE = { front: 'front', side: 'sideview', back: 'back' };
-  const assetUrl = (view, outfitIdx) =>
-    'assets/img/sugar_' + VIEW_FILE[view] + '_' + (OUTFITS[outfitIdx] || OUTFITS[0]).key + '.png';
+  const assetUrl = (sprite, outfitIdx) =>
+    'assets/img/sugar_' + sprite + '_' + (OUTFITS[outfitIdx] || OUTFITS[0]).key + '.png';
 
   const actor = $('#actor');
-  const shots = {
-    front: $('#shotFront'),
-    side: $('#shotSide'),
-    back: $('#shotBack')
-  };
+  const shots = {};
+  (function buildShots() {
+    const boot = $('.shot', actor);
+    SPRITES.forEach((sp, i) => {
+      const el = i === 0 ? boot : document.createElement('img');
+      el.className = 'shot' + (sp === 'front' ? ' on' : '');
+      el.dataset.sprite = sp;
+      el.alt = '슈가 ' + (POSES[POSE_KEYS.find(k => POSES[k].sprite === sp)] || { name: sp }).name;
+      el.draggable = false;
+      if (i > 0) actor.appendChild(el);
+      shots[sp] = el;
+    });
+  })();
   const stage = $('#stage');
   const fxBox = $('#fx');
   const glowEl = $('#glow');
   const shadowEl = $('#softShadow');
 
-  let curView = 'front';
+  let curSprite = 'front';
   let curAnim = 'idle';
   let oneShotTimer = null;
 
-  function ensureSrc(view, force) {
-    const el = shots[view];
+  function ensureSrc(sprite, force) {
+    const el = shots[sprite];
     if (!el) return;
-    const url = assetUrl(view, S.outfit);
+    const url = assetUrl(sprite, S.outfit);
     if (force || (el.dataset.loaded !== url)) {
       el.src = url;
       el.dataset.loaded = url;
     }
   }
   function preloadOutfit(i) {
-    ['front', 'side', 'back'].forEach(v => {
+    SPRITES.forEach(sp => {
       const im = new Image();
-      im.src = assetUrl(v, i);
+      im.src = assetUrl(sp, i);
     });
   }
 
-  function setView(view, instant) {
-    if (!shots[view]) return;
-    ensureSrc(view);
-    if (view === curView && shots[view].classList.contains('on')) return;
-    shots[view].classList.add('on');
-    Object.keys(shots).forEach(v => { if (v !== view) shots[v].classList.remove('on'); });
-    curView = view;
+  function setView(sprite) {
+    if (!shots[sprite]) return;
+    ensureSrc(sprite);
+    if (sprite === curSprite && shots[sprite].classList.contains('on')) return;
+    shots[sprite].classList.add('on');
+    Object.keys(shots).forEach(sp => { if (sp !== sprite) shots[sp].classList.remove('on'); });
+    curSprite = sprite;
   }
 
   function setAnim(anim, once) {
@@ -166,15 +174,14 @@
     }
   }
 
-  function setPose(key, opts) {
-    const o = opts || {};
+  function setPose(key) {
     const P = POSES[key] || POSES.bonjour;
-    setView(P.view, o.instant);
+    setView(P.sprite);
     setAnim(P.anim);
   }
 
   function refreshOutfitViews() {
-    ['front', 'side', 'back'].forEach(v => ensureSrc(v, true));
+    SPRITES.forEach(sp => ensureSrc(sp, true));
     preloadOutfit(S.outfit);
   }
 
@@ -629,7 +636,7 @@
       const done = lesson.on && i < lesson.step;
       const P = POSES[k];
       return `<div class="pose${isNow ? ' now' : ''}${done ? ' done' : ''}" data-i="${i}">
-        <img class="pimg" src="${assetUrl(P.view, S.outfit)}" alt="${P.name}" style="transform:${P.tile}">
+        <img class="pimg" src="${assetUrl(P.sprite, S.outfit)}" alt="${P.name}" style="transform:${P.tile}">
         <span class="arrow">›</span>
       </div>`;
     }).join('') + `</div>`;
@@ -856,7 +863,7 @@
     renderPanel();
     setBannerForTab();
     setMsg(lesson.on ? '' : '조금만 더 힘내자!');
-    setPose('bonjour', { instant: true });
+    setPose('bonjour');
     requestAnimationFrame(markerLoop);
     setTimeout(() => {
       if (S.plays === 0) {

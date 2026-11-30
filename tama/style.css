@@ -486,25 +486,25 @@ body{
 .actor.anim-plie{animation:plie 1.6s cubic-bezier(.35,0,.35,1) infinite;}
 @keyframes plie{
   0%,100%{transform:translateX(-50%) scale(1,1)}
-  22%{transform:translateX(-50%) scale(1.045,.935) translateY(1.4%)}
-  45%{transform:translateX(-50%) scale(1.045,.935) translateY(1.4%)}
-  72%{transform:translateX(-50%) scale(.995,1.012) translateY(-.4%)}
+  22%{transform:translateX(-50%) scale(1.022,.972) translateY(.9%)}
+  45%{transform:translateX(-50%) scale(1.022,.972) translateY(.9%)}
+  72%{transform:translateX(-50%) scale(.997,1.006) translateY(-.3%)}
 }
 
 .actor.anim-tendu{animation:tendu 1.6s ease-in-out infinite;}
 .actor.anim-tendu .shot{transform-origin:50% 100%;}
 @keyframes tendu{
   0%,100%{transform:translateX(-50%) rotate(0deg) translateX(0)}
-  30%{transform:translateX(-50%) rotate(-3.4deg) translateX(.8%) translateY(-.5%)}
-  65%{transform:translateX(-50%) rotate(-1.2deg) translateX(.2%)}
+  30%{transform:translateX(-50%) rotate(-1.8deg) translateX(.5%) translateY(-.4%)}
+  65%{transform:translateX(-50%) rotate(-.7deg) translateX(.1%)}
 }
 
 .actor.anim-arabesque{animation:arabesque 1.6s cubic-bezier(.3,0,.3,1) infinite;transform-origin:58% 100%;}
 @keyframes arabesque{
   0%,100%{transform:translateX(-50%) rotate(0deg) translateY(0)}
-  30%{transform:translateX(-50%) rotate(-13deg) translateY(-2.4%) translateX(1.5%)}
-  52%{transform:translateX(-50%) rotate(-13deg) translateY(-2.4%) translateX(1.5%)}
-  78%{transform:translateX(-50%) rotate(-2deg) translateY(0)}
+  30%{transform:translateX(-50%) rotate(-4.5deg) translateY(-1.4%) translateX(.8%)}
+  52%{transform:translateX(-50%) rotate(-4.5deg) translateY(-1.4%) translateX(.8%)}
+  78%{transform:translateX(-50%) rotate(-1deg) translateY(0)}
 }
 
 .actor.anim-sway{animation:sway 2.2s ease-in-out infinite;}
