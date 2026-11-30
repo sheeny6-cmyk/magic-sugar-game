@@ -532,13 +532,15 @@ body{
 .aura.on{opacity:1;animation:auraBreath 4.2s ease-in-out infinite;}
 @keyframes auraBreath{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.04)}}
 .evoacc{
-  position:absolute;left:50%;bottom:64%;z-index:4;font-size:19px;line-height:1;
-  pointer-events:none;filter:drop-shadow(0 2px 0 rgba(120,80,150,.22));
-  animation:accBob 2.6s ease-in-out infinite;
+  position:absolute;left:0;top:0;z-index:4;pointer-events:none;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 2px 2px rgba(120,80,150,.28));
 }
+.evoacc[hidden]{display:none;}
+.evoacc svg{display:block;width:100%;height:auto;transform-origin:50% 92%;animation:accBob 2.8s ease-in-out infinite;}
 @keyframes accBob{
-  0%,100%{transform:translateX(-50%) translateX(58px) translateY(0) rotate(-5deg)}
-  50%{transform:translateX(-50%) translateX(58px) translateY(-5px) rotate(5deg)}
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-3px) rotate(3deg)}
 }
 
 /* --- 돌발 오브젝트 (토슈즈·쓰레기) --- */
@@ -709,4 +711,84 @@ body{
   .ccard{height:72px;}
   .menu .mcard{height:58px;}
   .menu .mcard canvas{width:24px;height:24px;}
+}
+
+/* ================= 3단계: 발레왕국 슈가 공주 ================= */
+
+/* 액터 크기 · 스프라이트별 높이 */
+.actor.princess{height:66%;}
+.actor .shot{height:calc(var(--h,100) * 1%);}
+
+/* 공주님 금빛 헤일로 */
+.crownhalo{
+  position:absolute;left:50%;bottom:7%;width:88%;height:72%;transform:translateX(-50%);
+  z-index:1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,238,178,.62),rgba(255,226,150,.22) 55%,rgba(255,226,150,0) 78%);
+  animation:haloBreath 5.4s ease-in-out infinite;
+}
+.crownhalo[hidden]{display:none;}
+@keyframes haloBreath{
+  0%,100%{opacity:.5;transform:translateX(-50%) scale(1)}
+  50%{opacity:.92;transform:translateX(-50%) scale(1.05)}
+}
+
+/* 대관식 모달 */
+.sheet-card.crown{
+  border-color:#d9a53c;
+  background:linear-gradient(180deg,#fffdf5,#fdf1da 62%,#fbe8c8);
+  box-shadow:inset 0 0 0 3px #fff,0 10px 0 rgba(158,108,22,.2);
+}
+.sheet-card.crown .sheet-emoji{font-size:50px;}
+.crown-line{margin:2px 0 0;font-size:10px;color:#b8862a;letter-spacing:.05em;}
+.crown-name{font-size:13px;color:#8a5f1d;margin:2px 0 8px;letter-spacing:.01em;}
+.grow-next{
+  margin:8px 0 0;font-size:9.5px;color:#8a5f1d;line-height:1.45;
+  background:#fff6e2;border:1.5px solid #efd9ab;border-radius:7px;padding:5px 6px;
+}
+.grow-next b{color:#a8721c;}
+.titles p{margin:0 0 6px;font-size:10px;color:#7a5a86;line-height:1.45;}
+.titles b{color:#a8721c;}
+
+/* 도감 속 공주 엔딩 카드 */
+.dex{height:auto;grid-auto-rows:auto;}
+.dex .dcard{height:58px;}
+.dex .pcard{
+  grid-column:1 / -1;flex-direction:row;justify-content:flex-start;gap:6px;
+  height:34px;padding:3px 7px;text-align:left;
+}
+.dex .pcard:not(.lock){border-color:#dcb45c;background:linear-gradient(180deg,#fffdf4,#fdf2dc);}
+.pcard .de{font-size:16px;}
+.pcard .dn{font-size:8.5px;letter-spacing:0;}
+.pcard .dt{font-size:7px;color:#a0708c;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* 깜짝 2지선다 */
+.askcard{
+  position:absolute;left:50%;top:7px;transform:translateX(-50%);
+  width:calc(100% - 14px);max-width:300px;z-index:7;
+  border:2px solid var(--line);border-radius:10px;
+  background:linear-gradient(180deg,#fffafd,#ffeef8);
+  box-shadow:0 4px 0 rgba(88,56,120,.18),inset 0 0 0 2px #fffaff;
+  padding:6px 8px 7px;
+  animation:askIn .26s cubic-bezier(.34,1.4,.64,1);
+}
+.askcard[hidden]{display:none;}
+@keyframes askIn{from{opacity:0;transform:translate(-50%,-7px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+.ask-who{margin:0;font-size:8.5px;color:#b07fc0;letter-spacing:.02em;}
+.ask-q{margin:1px 0 5px;font-size:11px;line-height:1.34;color:#5b3a67;word-break:keep-all;}
+.ask-btns{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+.ask-btns button{
+  height:27px;padding:0 3px;border:2px solid var(--line-soft);border-radius:7px;
+  background:linear-gradient(180deg,#fbf5ff,#efe4fa);font-family:inherit;font-size:9.5px;color:#6a4a78;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ask-btns button.go{
+  border-color:var(--pink-deep);background:linear-gradient(180deg,#ffe7f2,#ffc9e0);color:#a03a72;
+}
+.ask-btns button:active{transform:translateY(2px);}
+
+@media (max-height:700px){
+  .dex .dcard{height:52px;}
+  .ask-btns button{height:24px;font-size:9px;}
+  .ask-q{font-size:10.5px;}
+  .dex{height:60px;}
 }

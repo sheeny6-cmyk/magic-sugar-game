@@ -93,6 +93,21 @@
   const POSE_KEYS = Object.keys(POSES);
   const SPRITES = ['front', 'plie', 'tendu', 'arabesque', 'portdebras'];
 
+  /* ---------------- 3단계: 공주 포즈 ---------------- */
+  const P_POSES = {
+    curtsy: { name: '커티시', sub: '우아한 인사', sprite: 'p_curtsy', anim: 'bow', h: 88 },
+    releve: { name: '르블레', sub: '발끝으로', sprite: 'p_releve', anim: 'sway', h: 96 },
+    arabesque: { name: '아라베스크', sub: '한 다리로', sprite: 'p_arabesque', anim: 'arabesque', h: 84 },
+    attitude: { name: '아티튀드', sub: '기품 있게', sprite: 'p_attitude', anim: 'tendu', h: 86 }
+  };
+  const P_POSE_KEYS = Object.keys(P_POSES);
+  const P_SPRITES = ['p_main', 'p_front', 'p_curtsy', 'p_releve', 'p_arabesque', 'p_attitude', 'p_rest'];
+  // 화면에 그릴 때의 높이(액터 기준 %) · 같은 그림 비율로 보이게 맞춘 값
+  const SPRITE_H = {
+    front: 100, plie: 100, tendu: 100, arabesque: 100, portdebras: 100,
+    p_main: 100, p_front: 100, p_curtsy: 90, p_releve: 100, p_arabesque: 84, p_attitude: 88, p_rest: 64
+  };
+
   /* ---------------- 진화 루트 ---------------- */
   const EVOS = {
     study: {
@@ -130,6 +145,45 @@
   };
   const EVO_KEYS = ['study', 'food', 'love', 'rest'];
 
+  /* ---------------- 3단계: 발레왕국 슈가 공주 ---------------- */
+  const CROWN = {
+    emoji: '👑', name: '발레왕국 슈가 공주', color: '255,226,150',
+    line: '언제나, 더 아름다운 꿈을',
+    titles: {
+      study: '빛나는 수석 공주',
+      food: '행복한 간식 공주',
+      love: '사랑둥이 공주',
+      rest: '포근한 꿈 공주'
+    }
+  };
+  const titleOf = k => CROWN.titles[k] || CROWN.titles.love;
+
+  /* ---------------- 공주님 대사 ---------------- */
+  const PLINES = {
+    hello: [
+      '드디어 발레왕국의 슈가 공주가 됐어!',
+      '함께 키워줘서 고마워 👑',
+      '왕관이 조금 무겁지만… 예쁘니까 괜찮아.'
+    ],
+    idle: [
+      '공주도 매일 바를 잡아. 그게 진짜야.',
+      '무대 위에서 빛나려면, 연습실에서 조금 초라해야 해.',
+      '왕관보다 튀튀가 더 무거운 것 같아…',
+      '오늘 거울 속 내가 좀 공주 같지 않아?',
+      '이제 발레왕국에도 봄이 왔어. 같이 연습하자.'
+    ],
+    ok: ['발끝까지 기품 흐르지?', '공주는 이 정도는 기본이야.', '무대 조명이 상상돼.', '우아함은 연습에서 와.']
+  };
+  const PRI = {
+    pet: ['공주도 머리는 쓰다듬고 싶어… 으응, 좋아.', '손이 따스워. 왕관보다 따스해.', '한 번만 더… 아니, 이제 연습하자.'],
+    nap: ['공주도 낮잠은 필요해. 왕관부터 벗고.', '토슈즈 리본 매만지다 잠깐… 누울게.'],
+    wake: ['하암… 꿈에서 무대를 췄어.', '일어났어. 발끝이 가볍다.'],
+    clean: ['궁전도 정리해야 반짝이지.', '바닥이 깨끗하니까 발레화가 웃는다.'],
+    wipe: ['수건 한 장이면 공주도 새 사람.', '땀 닦으니 왕관도 반짝.'],
+    bath: ['향은… 은매화로 해 줘.', '물 온도 완벽해. 공주가 고마워할게.'],
+    feed: ['이 맛은… 발레 끝나고 먹는 맛이야.', '공주도 간식은 먹어. 그게 있으면 계속 출 수 있으니.']
+  };
+
   /* ---------------- 상태 ---------------- */
   const KEY = 'sugatama.v1';
   const DEF = {
@@ -140,7 +194,8 @@
     sweat: 0, full: 0, prac: 0, gen: 1,
     traits: { study: 0, food: 0, love: 0, rest: 0 },
     grow: 0, evo: null, dex: [], dexAt: {}, lastTrait: 'love', naps: 0,
-    bathAt: 0, fedAt: 0, born: Date.now()
+    bathAt: 0, fedAt: 0, born: Date.now(),
+    crown: false, crownAt: 0, titles: [], askAt: 0
   };
   function loadState() {
     let d = {};
@@ -156,6 +211,10 @@
     s.sweat = clamp(+s.sweat || 0, 0, 100);
     s.full = clamp(+s.full | 0, 0, 3);
     s.gen = Math.max(1, +s.gen | 0 || 1);
+    s.titles = Array.isArray(d.titles) ? d.titles.filter(t => t && EVOS[t.evo]) : [];
+    s.crown = !!s.crown && !!s.evo;
+    // 예전 세이브(2단계 만렙)는 대관식 직전에서 시작한다
+    if (s.evo && !s.crown && s.grow >= 100) s.grow = 90;
     return s;
   }
   let S = loadState();
@@ -180,8 +239,9 @@
     0, 100);
 
   /* ---------------- 캐릭터 스프라이트 ---------------- */
-  const assetUrl = (sprite, outfitIdx) =>
-    'assets/img/sugar_' + sprite + '_' + (OUTFITS[outfitIdx] || OUTFITS[0]).key + '.png';
+  const assetUrl = (sprite, outfitIdx) => sprite.indexOf('p_') === 0
+    ? 'assets/img/princess_' + sprite.slice(2) + '.png'
+    : 'assets/img/sugar_' + sprite + '_' + (OUTFITS[outfitIdx] || OUTFITS[0]).key + '.png';
 
   const actor = $('#actor');
   const stage = $('#stage');
@@ -191,16 +251,19 @@
   const objsEl = $('#objs');
   const auraEl = $('#aura');
   const evoAccEl = $('#evoAcc');
+  const crownHaloEl = $('#crownHalo');
   const sheetEl = $('#sheet');
 
   const shots = {};
   (function buildShots() {
     const boot = $('.shot', actor);
-    SPRITES.forEach((sp, i) => {
+    SPRITES.concat(P_SPRITES).forEach((sp, i) => {
       const el = i === 0 ? boot : document.createElement('img');
       el.className = 'shot' + (sp === 'front' ? ' on' : '');
       el.dataset.sprite = sp;
-      el.alt = '슈가 ' + ((POSES[POSE_KEYS.find(k => POSES[k].sprite === sp)] || { name: sp }).name);
+      el.style.setProperty('--h', (SPRITE_H[sp] || 100));
+      el.alt = '슈가 ' + ((POSES[POSE_KEYS.find(k => POSES[k].sprite === sp)] ||
+        P_POSES[P_POSE_KEYS.find(k => P_POSES[k].sprite === sp)] || { name: sp }).name);
       el.draggable = false;
       if (i > 0) actor.appendChild(el);
       shots[sp] = el;
@@ -231,6 +294,7 @@
     shots[sprite].classList.add('on');
     Object.keys(shots).forEach(sp => { if (sp !== sprite) shots[sp].classList.remove('on'); });
     curSprite = sprite;
+    requestAnimationFrame(() => { placeBadges(); placeAcc(); });
   }
   function setAnim(anim, once, then) {
     curAnim = anim;
@@ -245,9 +309,15 @@
     }
   }
   let lastPoseAt = 0;
+  const princess = () => !!S.crown;
+  const poseSet = () => princess() ? P_POSES : POSES;
+  const poseKeys = () => princess() ? P_POSE_KEYS : POSE_KEYS;
+  const firstPose = () => princess() ? 'curtsy' : 'bonjour';
   function setPose(key, opts) {
-    const P = POSES[key] || POSES.bonjour;
-    lastPose = POSES[key] ? key : 'bonjour';
+    const T = poseSet();
+    const fallback = firstPose();
+    const P = T[key] || T[fallback];
+    lastPose = T[key] ? key : fallback;
     lastPoseAt = now();
     setView(P.sprite);
     if (opts && opts.anim) setAnim(opts.anim, opts.dur, opts.then);
@@ -393,7 +463,7 @@
     return miniUrl[kind];
   }
   function statStrip() {
-    const evoEmo = S.evo ? EVOS[S.evo].emoji : '🥚';
+    const evoEmo = S.crown ? '👑' : S.evo ? EVOS[S.evo].emoji : '🥚';
     return `<div class="statstrip">
       <div class="stat hunger"><span class="ico" style="background-image:url(${mini('hunger')})"></span><div class="bar"><i class="js-hunger" style="width:${Math.round(S.hunger)}%"></i></div></div>
       <div class="stat sore"><span class="ico" style="background-image:url(${mini('sore')})"></span><div class="bar"><i class="js-sore" style="width:${Math.round(S.sore)}%"></i></div></div>
@@ -425,21 +495,28 @@
     const hb = $('.js-hunger'); if (hb) hb.style.width = Math.round(S.hunger) + '%';
     const sb = $('.js-sore'); if (sb) sb.style.width = Math.round(S.sore) + '%';
     const gb = $('.js-grow'); if (gb) gb.style.width = Math.round(S.grow) + '%';
-    const gi = $('#growIco'); if (gi) gi.textContent = S.evo ? EVOS[S.evo].emoji : '🥚';
-    const gs = $('.stat.grow'); if (gs) gs.classList.toggle('full', !!S.evo);
+    const gi = $('#growIco'); if (gi) gi.textContent = S.crown ? '👑' : S.evo ? EVOS[S.evo].emoji : '🥚';
+    const gs = $('.stat.grow'); if (gs) gs.classList.toggle('full', !!(S.evo || S.crown));
 
     const who = $('#whoSub');
-    who.textContent = S.evo ? EVOS[S.evo].emoji + ' ' + EVOS[S.evo].short : '취발러';
+    who.textContent = S.crown ? '👑 공주' : S.evo ? EVOS[S.evo].emoji + ' ' + EVOS[S.evo].short : '취발러';
 
-    if (S.evo) {
+    actor.classList.toggle('princess', !!S.crown);
+    if (S.crown) {
+      auraEl.style.background = `radial-gradient(closest-side, rgba(${CROWN.color},.55), rgba(${CROWN.color},.3) 52%, rgba(${CROWN.color},.07) 72%, rgba(${CROWN.color},0) 84%)`;
+      auraEl.classList.add('on');
+      evoAccEl.hidden = true;
+      if (crownHaloEl) crownHaloEl.hidden = false;
+    } else if (S.evo) {
       const c = EVOS[S.evo].color;
       auraEl.style.background = `radial-gradient(closest-side, rgba(${c},.5), rgba(${c},.26) 52%, rgba(${c},.06) 72%, rgba(${c},0) 84%)`;
       auraEl.classList.add('on');
-      evoAccEl.hidden = false;
-      evoAccEl.textContent = EVOS[S.evo].emoji;
+      if (crownHaloEl) crownHaloEl.hidden = true;
+      paintAcc();
     } else {
       auraEl.classList.remove('on');
       evoAccEl.hidden = true;
+      if (crownHaloEl) crownHaloEl.hidden = true;
     }
     actor.classList.toggle('sweaty', S.sweat >= 55);
     updateBadges();
@@ -482,23 +559,28 @@
   }
 
   /* ---------------- 성향 · 성장 · 진화 ---------------- */
+  const GROW_MULT = 1.8;
   function touch() { lastAct = now(); }
   function addTrait(k, n) {
     S.traits[k] = (S.traits[k] || 0) + n;
     S.lastTrait = k;
   }
   function addGrow(n) {
-    if (S.evo) return;
+    if (S.crown) return;
     const before = S.grow;
-    S.grow = clamp(S.grow + n, 0, 100);
-    if (before < 50 && S.grow >= 50) toast('성장 50% — 슈가가 자라고 있어요');
-    if (before < 80 && S.grow >= 80) toast('성장 80%! 곧 진화해요');
+    S.grow = clamp(S.grow + n * GROW_MULT, 0, 100);
+    if (before < 50 && S.grow >= 50) toast(S.evo ? '성장 50% — 대관식이 다가와요' : '성장 50% — 슈가가 자라고 있어요');
+    if (before < 80 && S.grow >= 80) toast(S.evo ? '성장 80%! 곧 대관식이에요 👑' : '성장 80%! 곧 진화해요');
     if (S.grow >= 100) checkEvoSoon();
   }
   let evoTimer = null;
   function checkEvoSoon() {
-    if (evoTimer || S.evo || S.grow < 100) return;
-    evoTimer = setTimeout(() => { evoTimer = null; evolve(); }, 760);
+    if (evoTimer || S.crown || S.grow < 100) return;
+    evoTimer = setTimeout(() => {
+      evoTimer = null;
+      if (S.crown) return;
+      if (S.evo) crown(); else evolve();
+    }, 760);
   }
   function traitBarsHtml() {
     const t = S.traits;
@@ -509,7 +591,7 @@
     }).join('') + '</div>';
   }
   function evolve() {
-    if (S.evo) return;
+    if (S.evo || S.crown) return;
     let best = 'love', bv = -1;
     EVO_KEYS.forEach(k => {
       const v = S.traits[k] || 0;
@@ -518,7 +600,7 @@
     if ((S.traits[S.lastTrait] || 0) === bv) best = S.lastTrait;
     const E = EVOS[best];
     S.evo = best;
-    S.grow = 100;
+    S.grow = 0;
     if (!S.dex.includes(best)) S.dex.push(best);
     S.dexAt[best] = S.gen;
     save();
@@ -527,7 +609,7 @@
     renderPanel();
     setView('front');
     setAnim('spin', 1150, () => setPose('portdebras'));
-    setTimeout(() => { if (!sleeping && now() - lastPoseAt > 3300) setPose('bonjour'); }, 3600);
+    setTimeout(() => { if (!sleeping && now() - lastPoseAt > 3300) setPose(firstPose()); }, 3600);
     burst(50, 34, 26);
     hearts(50, 30, 9);
     sparkles(50, 44, 16);
@@ -538,12 +620,14 @@
     setTimeout(() => $('#banner').classList.remove('pop'), 520);
     say(pick(E.hello), { say: true, hold: 5000 });
     setMsg(`${E.name} · 도감에 기록됐어요`);
+    paintAcc();
 
     openSheet({
       emoji: E.emoji,
       title: E.name,
-      sub: `${S.gen}세대 · 진화 완료`,
+      sub: `${S.gen}세대 · 1차 진화 완료`,
       body: `<p class="center">${E.desc}</p>` + traitBarsHtml() +
+        `<p class="center grow-next">👑 성장 게이지를 한 번 더 채우면 <b>발레왕국 슈가 공주</b>로 거듭나요</p>` +
         `<p class="center" style="font-size:9.5px;color:#a481bb;margin:6px 0 0">📖 도감에 기록됐어요</p>`,
       btns: [
         { label: '계속 키우기', pri: true, fn: closeSheet },
@@ -552,8 +636,242 @@
     });
   }
 
+  /* ---------------- 3단계: 대관식 ---------------- */
+  function crown() {
+    if (!S.evo || S.crown) return;
+    if (sleeping) wakeUp(true);
+    const evo = S.evo;
+    S.crown = true;
+    S.crownAt = S.gen;
+    S.grow = 100;
+    if (!S.titles.some(t => t.gen === S.gen && t.evo === evo)) S.titles.push({ gen: S.gen, evo: evo });
+    save();
+    closeAsk();
+
+    // 꼬마 SD → 공주님으로 «짠»
+    actor.classList.remove('sleeping');
+    setAnim('spin', 1250);
+    flashGlow();
+    burst(50, 36, 20);
+    sfxEvo();
+    setTimeout(() => {
+      actor.classList.add('princess');
+      setPose('curtsy', { anim: 'jump' });
+      burst(50, 34, 30);
+      hearts(50, 28, 10);
+      sparkles(50, 40, 22);
+      flashGlow();
+      sfxClear();
+      paintAcc();
+      updateHUD();
+    }, 640);
+    setBanner('👑 발레왕국 슈가 공주 탄생!');
+    $('#banner').classList.add('pop');
+    setTimeout(() => $('#banner').classList.remove('pop'), 640);
+    setMsg(`${titleOf(evo)} · 도감에 기록됐어요`);
+
+    setTimeout(() => {
+      setBannerForTab();
+      say('드디어… 발레왕국의 슈가 공주가 됐어!', { say: true, hold: 5600 });
+      openSheet({
+        emoji: '👑',
+        title: CROWN.name,
+        sub: `${S.gen}세대 · ${titleOf(evo)}`,
+        crown: true,
+        body: `<p class="center crown-line">${CROWN.line} —</p>` +
+          `<p class="center crown-name">발레왕국 슈가 공주 탄생!</p>` +
+          `<p class="center">${EVOS[evo].emoji} ${EVOS[evo].name}로 자란 슈가가<br>왕관을 받았어요.</p>` +
+          traitBarsHtml() +
+          `<p class="center" style="font-size:9.5px;color:#a481bb;margin:6px 0 0">📖 도감에 <b>${titleOf(evo)}</b> 기록 완료</p>`,
+        btns: [
+          { label: '계속 연습하기', pri: true, fn: closeSheet },
+          { label: '새 슈가 키우기', ghost: true, fn: () => { closeSheet(); askNewSugar(); } }
+        ]
+      });
+    }, 1500);
+  }
+
+  /* ---------------- 2단계 전용 소품 ---------------- */
+  // 스프라이트별 머리 위치(이미지 대비 비율): x=머리 중심, band=머리띠, eye=눈높이, hw=머리 폭
+  const ACC_ANCHOR = {
+    front: { x: 0.500, band: 0.082, crown: 0.045, eye: 0.225, hw: 0.70 },
+    plie: { x: 0.490, band: 0.170, crown: 0.150, eye: 0.330, hw: 0.38 },
+    tendu: { x: 0.435, band: 0.100, crown: 0.080, eye: 0.257, hw: 0.37 },
+    arabesque: { x: 0.245, band: 0.115, crown: 0.099, eye: 0.241, hw: 0.30 },
+    portdebras: { x: 0.490, band: 0.075, crown: 0.054, eye: 0.245, hw: 0.40 }
+  };
+  // dx·k 는 머리 폭 대비, dy 는 이미지 높이 대비
+  const ACC_STYLE = {
+    study: { dx: 0.00, base: 'crown', dy: 0.000, k: 0.56 },
+    love: { dx: 0.27, base: 'crown', dy: 0.022, k: 0.60 },
+    rest: { dx: 0.00, base: 'eye', dy: 0.000, k: 0.92 },
+    food: { dx: 0.76, base: 'mid', dy: 0.000, k: 0.42 }
+  };
+  const ACC_SVG = {
+    study: `<svg viewBox="0 0 64 30" aria-hidden="true">
+      <defs><linearGradient id="tiaG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#efb944"/></linearGradient></defs>
+      <path d="M4 22 L9 6 L20 15 L32 3 L44 15 L55 6 L60 22 Z" fill="url(#tiaG)" stroke="#a97c22" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="32" cy="3" r="3.6" fill="#fffdf0" stroke="#a97c22" stroke-width="2"/>
+      <circle cx="9" cy="6" r="2.8" fill="#ffd6ea" stroke="#a97c22" stroke-width="1.8"/>
+      <circle cx="55" cy="6" r="2.8" fill="#ffd6ea" stroke="#a97c22" stroke-width="1.8"/>
+      <path d="M3 24 h58" stroke="#a97c22" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    love: `<svg viewBox="0 0 60 38" aria-hidden="true">
+      <path d="M30 18 C19 6 3 4 3 13 C3 24 19 25 30 21 Z" fill="#ffb6d6" stroke="#cf6493" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M30 18 C41 6 57 4 57 13 C57 24 41 25 30 21 Z" fill="#ffb6d6" stroke="#cf6493" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M30 11 c-3-4-9-1-6 3 l6 6 l6-6 c3-4-3-7-6-3 z" fill="#ff5f9f" stroke="#cf6493" stroke-width="2"/>
+    </svg>`,
+    rest: `<svg viewBox="0 0 66 28" aria-hidden="true">
+      <path d="M3 6 C16 -2 50 -2 63 6 C63 20 48 26 33 26 C18 26 3 20 3 6 Z" fill="#8f7fe0" stroke="#4f4291" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M13 11 c3 3.4 7.5 3.4 10.5 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M43 11 c3 3.4 7.5 3.4 10.5 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M30 3 v23" stroke="#6f60c4" stroke-width="3"/>
+    </svg>`,
+    food: `<svg viewBox="0 0 48 56" aria-hidden="true">
+      <path d="M20 14 c0-4 5-4 5-9" stroke="#e6c8b8" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M30 14 c0-4 5-4 5-9" stroke="#e6c8b8" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M11 18 h26 l-4 34 h-18 z" fill="#fff7f2" stroke="#bf5a35" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M11 18 h26 l-1 9 h-24 z" fill="#e8574a" stroke="#bf5a35" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="18" cy="17" rx="5.5" ry="3.4" fill="#fdf1e2" stroke="#bf5a35" stroke-width="1.8"/>
+      <ellipse cx="28" cy="16" rx="5.5" ry="3.6" fill="#ffe3c4" stroke="#bf5a35" stroke-width="1.8"/>
+      <path d="M15 31 h17" stroke="#e8574a" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M16 39 h15" stroke="#f3b3a6" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`
+  };
+  function paintAcc() {
+    if (!evoAccEl) return;
+    if (!S.evo || S.crown) { evoAccEl.hidden = true; return; }
+    evoAccEl.innerHTML = ACC_SVG[S.evo] || '';
+    placeAcc();
+  }
+  function placeAcc() {
+    if (!evoAccEl) return;
+    if (!S.evo || S.crown) { evoAccEl.hidden = true; return; }
+    const el = shots[curSprite];
+    const A = ACC_ANCHOR[curSprite];
+    if (!el || !A || !el.width || !stage) { evoAccEl.hidden = true; return; }
+    const s = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (!r.width) { evoAccEl.hidden = true; return; }
+    const st = ACC_STYLE[S.evo] || ACC_STYLE.love;
+    const baseY = st.base === 'eye' ? A.eye
+      : st.base === 'mid' ? A.band + 0.40 * (1 - A.band)
+        : A.crown;
+    const cx = r.left - s.left + (A.x + st.dx * A.hw) * r.width;
+    const cy = r.top - s.top + (baseY + st.dy) * r.height;
+    evoAccEl.hidden = false;
+    evoAccEl.style.left = Math.round(cx) + 'px';
+    evoAccEl.style.top = Math.round(cy) + 'px';
+    evoAccEl.style.width = Math.max(12, Math.round(A.hw * st.k * r.width)) + 'px';
+  }
+
+  /* ---------------- 깜짝 2지선다 이벤트 ---------------- */
+  const ASKS = [
+    {
+      who: '발레쌤', q: '오늘 센터 맨 앞에서 서 볼래?',
+      a: [
+        { label: '도전한다!', trait: 'study', g: 6, mood: 3, coin: 3, line: '앞에 서도… 다리가 안 떨렸어!' },
+        { label: '뒤에서 슬쩍', trait: 'love', g: 3, mood: 1, coin: 1, line: '뒤가 마음 편해. 대신 거울은 똑바로 볼래.' }
+      ]
+    },
+    {
+      who: '발레쌤', q: '발끝, 오늘 좀 더 뻗어 볼까?',
+      a: [
+        { label: '더 뻗어 본다', trait: 'study', g: 6, mood: 1, coin: 2, line: '발끝이… 저기까지 닿을 것 같아.' },
+        { label: '오늘은 여기까지', trait: 'rest', g: 3, mood: 3, coin: 1, line: '몸이 오늘은 이만큼만 하래.' }
+      ]
+    },
+    {
+      who: '같이 하는 친구', q: '연습 끝나고 떡볶이 먹으러 갈래?',
+      a: [
+        { label: '간다!', trait: 'food', g: 5, mood: 5, coin: -2, line: '국물… 그거 한 입이면 다리가 다시 들려.' },
+        { label: '다음에', trait: 'study', g: 4, mood: 0, coin: 2, line: '오늘은 하나 더 하고 갈래. 약속은 다음에.' }
+      ]
+    },
+    {
+      who: '발레쌤', q: '오늘 스트레칭 좀 길게 할까?',
+      a: [
+        { label: '길게 한다', trait: 'rest', g: 5, mood: 3, coin: 1, line: '몸이 스르르… 이게 진짜 연습이지.' },
+        { label: '짧게 하고 동작', trait: 'study', g: 5, mood: 1, coin: 2, line: '몸은 조금 뻣뻣한데 마음은 급해.' }
+      ]
+    },
+    {
+      who: '거울 속 슈가', q: '새 튀튀 한번 입어 볼까?',
+      a: [
+        { label: '입어 본다', trait: 'love', g: 4, mood: 6, coin: 0, line: '거울아, 오늘은 좀 예쁘지?' },
+        { label: '연습복이 편해', trait: 'study', g: 4, mood: 1, coin: 1, line: '예쁜 건 무대에서. 지금은 몸이 먼저야.' }
+      ]
+    },
+    {
+      who: '발레쌤', q: '이번 주 무대, 한 번 서 볼래?',
+      a: [
+        { label: '선다', trait: 'study', g: 7, mood: 4, coin: 4, line: '무대 조명… 생각만 해도 떨리고 좋아.' },
+        { label: '관객석에서 본다', trait: 'love', g: 3, mood: 3, coin: 1, line: '오늘은 박수 치러 갈래. 다음엔 나도.' }
+      ]
+    }
+  ];
+  const askEl = $('#askCard');
+  let askOpen = false, askTimer = null;
+  function closeAsk() {
+    if (!askEl) return;
+    askOpen = false;
+    clearTimeout(askTimer);
+    askEl.hidden = true;
+  }
+  function showAsk() {
+    if (!askEl || askOpen || sleeping) return;
+    const pool = ASKS.filter(a => !a.min || S.lv >= a.min);
+    const ev = pick(pool);
+    askOpen = true;
+    S.askAt = now();
+    $('#askWho').textContent = ev.who;
+    $('#askQ').textContent = ev.q;
+    const box = $('#askBtns');
+    box.innerHTML = '';
+    ev.a.forEach((choice, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = choice.label;
+      if (i === 0) b.className = 'go';
+      b.addEventListener('click', () => answerAsk(choice));
+      box.appendChild(b);
+    });
+    askEl.hidden = false;
+    hideBubble();
+    sfxTap();
+    clearTimeout(askTimer);
+    askTimer = setTimeout(closeAsk, 14000);
+  }
+  function answerAsk(c) {
+    closeAsk();
+    touch();
+    if (c.trait) addTrait(c.trait, 6);
+    if (c.g) addGrow(c.g);
+    if (c.mood) S.mood = clamp(S.mood + c.mood, 0, 100);
+    if (c.coin) S.coins = Math.max(0, S.coins + c.coin);
+    if (c.trait === 'study') setAnim('jump', 900, () => setPose(lastPose));
+    else if (c.trait === 'rest') setAnim('rest', 620, () => setPose(lastPose));
+    else hearts(50, 32, 4);
+    if (c.trait === 'food') sparkles(50, 36, 8);
+    say(c.line, { say: true, hold: 3200 });
+    setMsg('선택 완료! ' + (c.trait === 'study' ? '연습 성향 +' : c.trait === 'food' ? '간식 성향 +' :
+      c.trait === 'love' ? '다정 성향 +' : '휴식 성향 +'));
+    toast('성장 +' + Math.round(c.g * GROW_MULT) + '%');
+    updateHUD();
+    renderPanel();
+    save();
+  }
+  function maybeAsk(chance) {
+    if (askOpen || sleeping || !sheetEl.hidden) return;
+    if (now() - (S.askAt || 0) < 75000) return;
+    if (Math.random() > (chance == null ? 0.18 : chance)) return;
+    setTimeout(() => { if (!askOpen && sheetEl.hidden && !sleeping) showAsk(); }, 520);
+  }
   /* ---------------- 시트(모달) ---------------- */
   function openSheet(o) {
+    const card = $('.sheet-card');
+    if (card) card.classList.toggle('crown', !!o.crown);
     $('#sheetEmoji').textContent = o.emoji || '✨';
     $('#sheetTitle').textContent = o.title || '';
     $('#sheetSub').textContent = o.sub || '';
@@ -579,7 +897,7 @@
       emoji: '🥚',
       title: '새 슈가 키우기',
       sub: `지금 ${S.gen}세대 슈가와는 여기서 잠깐 안녕`,
-      body: `<p><b>지켜지는 것</b><br>옷장 ${S.owned.length}벌 · 도감 ${S.dex.length}/4 · 별사탕 ${S.coins}</p>
+      body: `<p><b>지켜지는 것</b><br>옷장 ${S.owned.length}벌 · 도감 ${S.dex.length}/4${S.titles.length ? ' · 👑 공주 칭호 ' + S.titles.length + '개' : ''} · 별사탕 ${S.coins}</p>
              <p><b>새로 시작하는 것</b><br>레벨 · 성장 게이지 · 성향 점수 · 기분/배고픔/근육통</p>
              <p style="font-size:9.5px;color:#a481bb">키운 기록은 도감에 그대로 남아요.</p>`,
       btns: [
@@ -592,11 +910,11 @@
   function newSugar() {
     const keep = {
       coins: S.coins, owned: S.owned.slice(), dex: S.dex.slice(), dexAt: Object.assign({}, S.dexAt),
-      outfit: S.outfit, gen: (S.gen || 1) + 1, mute: S.mute, plays: S.plays
+      titles: S.titles.slice(), outfit: S.outfit, gen: (S.gen || 1) + 1, mute: S.mute, plays: S.plays
     };
     S = Object.assign({}, JSON.parse(JSON.stringify(DEF)), {
       coins: keep.coins, owned: keep.owned, dex: keep.dex, dexAt: keep.dexAt,
-      outfit: keep.outfit, gen: keep.gen, mute: keep.mute, plays: keep.plays,
+      titles: keep.titles, outfit: keep.outfit, gen: keep.gen, mute: keep.mute, plays: keep.plays,
       last: now(), born: now()
     });
     messes.slice().forEach(m => m.el.remove());
@@ -607,7 +925,10 @@
     clearInterval(napTick);
     $('#restBtn').classList.remove('on');
     actor.classList.remove('sleeping');
+    actor.classList.remove('princess');
     stage.classList.remove('asleep');
+    closeAsk();
+    if (crownHaloEl) crownHaloEl.hidden = true;
     save();
     paintSnd();
     refreshOutfitViews();
@@ -615,6 +936,7 @@
     renderPanel();
     setBannerForTab();
     setPose('bonjour');
+    setView('front');
     setMsg(`새 슈가 · ${S.gen}세대`);
     toast(`🥚 ${S.gen}세대 슈가가 왔어요!`);
     say('안녕! 나… 또 슈가야. 잘 부탁해.', { say: true, hold: 4200 });
@@ -685,7 +1007,7 @@
     addGrow(2);
     sfxTap();
     floatText('말끔!', m.x, Math.max(12, 100 - m.y - 14), '');
-    if (!messes.length) say(pick(LINES.clean), { say: true, hold: 2400 });
+    if (!messes.length) say(pick(princess() ? PRI.clean : LINES.clean), { say: true, hold: 2400 });
     setMsg(MESS_NAME[m.kind] + ' 치웠어요. 기분 +3');
     updateHUD();
     renderCareHot();
@@ -731,7 +1053,7 @@
 
   /* ---------------- 연습 (원터치) ---------------- */
   function pickPose() {
-    const list = POSE_KEYS.filter(k => k !== lastPose);
+    const list = poseKeys().filter(k => k !== lastPose);
     const k = pick(list);
     return k;
   }
@@ -749,6 +1071,7 @@
     const badFull = S.full >= 2 && Math.random() < 0.8;
     const badCramp = crampOn();
     const key = pickPose();
+    const P = poseSet()[key] || poseSet()[firstPose()];
     setPose(key);
 
     let kind = 'ok';
@@ -767,7 +1090,7 @@
       hearts(50, 30, 3);
       flashGlow(); sfxPerfect(); heartFly();
       setAnim('spin', 1000, () => setPose(key));
-      say(POSES[key].name + ' · ' + pick(LINES.practice_great), { say: true, hold: 2500 });
+      say(P.name + ' · ' + pick(princess() ? PLINES.ok : LINES.practice_great), { say: true, hold: 2500 });
       setMsg('대성공! 별사탕 +6');
     } else if (kind === 'ok') {
       S.coins += 3;
@@ -776,7 +1099,7 @@
       sparkles(50, 36, 8);
       hearts(50, 34, 2);
       sfxTap();
-      say(POSES[key].name + ' · ' + pick(LINES.practice_ok), { say: true, hold: 2400 });
+      say(P.name + ' · ' + pick(princess() ? PLINES.ok : LINES.practice_ok), { say: true, hold: 2400 });
       setMsg('연습 완료! 별사탕 +3');
     } else {
       S.coins += 1;
@@ -817,15 +1140,18 @@
     sparkles(50, 46, 12);
     hearts(50, 30, 5);
     flashGlow(); sfxClear();
-    setAnim('spin', 1100, () => setPose('portdebras'));
-    setTimeout(() => { if (!sleeping && now() - lastPoseAt > 3100) setPose('bonjour'); }, 3400);
+    setAnim('spin', 1100, () => setPose(princess() ? 'releve' : 'portdebras'));
+    setTimeout(() => { if (!sleeping && now() - lastPoseAt > 3100) setPose(firstPose()); }, 3400);
     setBanner('오늘 연습 완료!');
     $('#banner').classList.add('pop');
     setTimeout(() => $('#banner').classList.remove('pop'), 500);
     toast('5동작 완료! 별사탕 +8');
     setMsg('오늘 연습 완료! 별사탕 +8');
     setTimeout(() => { if (!sleeping) setBannerForTab(); }, 2200);
-    say(pick(['해냈다! 취발러의 승리!', '오늘 레슨 완료! 다리야 고생했다.', '이 맛에 학원비 내는 거지!']), { say: true, hold: 3600 });
+    say(pick(princess()
+      ? ['오늘의 무대는 완벽했어. 박수는 나중에 받을게.', '공주의 하루는 이렇게 끝나. 뿌듯해.', '이 기품, 하루 만에 안 생기지. 계속 가자.']
+      : ['해냈다! 취발러의 승리!', '오늘 레슨 완료! 다리야 고생했다.', '이 맛에 학원비 내는 거지!']), { say: true, hold: 3600 });
+    maybeAsk(0.2);
   }
 
   /* ---------------- 먹이기 ---------------- */
@@ -870,12 +1196,14 @@
     addGrow(3);
 
     showHeld(item.kind);
-    setAnim('eat', 560, () => setPose('bonjour'));
+    setAnim('eat', 560, () => setPose(princess() ? 'curtsy' : 'bonjour'));
     hearts(50, 36, 4);
     sparkles(56, 34, 4);
     sfxEat();
     spawnMess(item.group === 'drink' ? 'cup' : 'wrap');
-    say(S.full >= 2 ? pick(LINES.full) : pick(item.line), { say: true, hold: 3000 });
+    say(S.full >= 2 ? pick(LINES.full)
+      : princess() && Math.random() < 0.5 ? pick(PRI.feed) : pick(item.line), { say: true, hold: 3000 });
+    maybeAsk(0.1);
     setMsg(S.full >= 2 ? '배불러요… 💆 달래주기로 소화시키세요' : `${item.name} 냠냠! 기분 좋아요`);
     updateHUD();
     renderPanel();
@@ -897,11 +1225,12 @@
     S.mood = clamp(S.mood + 3, 0, 100);
     addTrait('love', 2);
     addGrow(2);
+    maybeAsk(0.12);
     sparkles(50, 38, 10);
     hearts(50, 34, 2);
     floatText('상쾌!', 50, 24, '');
     sfxPet();
-    say(pick(LINES.wipe), { say: true, hold: 2600 });
+    say(pick(princess() ? PRI.wipe : LINES.wipe), { say: true, hold: 2600 });
     setMsg('땀 닦아 줬어요. 상쾌!');
     updateHUD(); renderPanel(); save();
   }
@@ -952,7 +1281,8 @@
     flashGlow();
     sfxClear();
     setAnim('jump', 950, () => setPose(lastPose));
-    say(pick(LINES.bath), { say: true, hold: 3000 });
+    say(pick(princess() ? PRI.bath : LINES.bath), { say: true, hold: 3000 });
+    maybeAsk(0.12);
     setMsg('목욕 완료! 아주 상쾌해요');
     updateHUD(); renderPanel(); save();
   }
@@ -968,9 +1298,12 @@
     actor.classList.add('sleeping');
     stage.classList.add('asleep');
     $('#restBtn').classList.add('on');
-    setAnim('rest', 700, () => setAnim('idle'));
+    if (princess()) { setView('p_rest'); setAnim('rest', 700, () => setAnim('idle')); }
+    else setAnim('rest', 700, () => setAnim('idle'));
     S.sore = clamp(S.sore - 12, 0, 100);
-    say(auto ? '심심해… 이불 속이 낫겠다.' : pick(LINES.nap), { say: true, hold: 3200 });
+    say(auto ? '심심해… 이불 속이 낫겠다.'
+      : pick(princess() ? PRI.nap : LINES.nap), { say: true, hold: 3200 });
+    if (princess()) setTimeout(() => { if (sleeping) say('토슈즈 리본… 이렇게 매만지면 편해.', { say: true, hold: 3000 }); }, 3600);
     setMsg('Zz… 자는 중이에요. 다시 누르면 깨워요');
     clearInterval(napTick);
     napTick = setInterval(() => {
@@ -999,10 +1332,10 @@
     S.mood = clamp(S.mood + (secs > 20 ? 4 : 2), 0, 100);
     addTrait('rest', 2);
     addGrow(1.2);
-    setPose('bonjour');
+    setPose(firstPose());
     hearts(50, 34, 2);
     sparkles(50, 40, 6);
-    say(pick(LINES.wake), { say: true, hold: 2800 });
+    say(pick(princess() ? PRI.wake : LINES.wake), { say: true, hold: 2800 });
     setMsg(byUser ? '일어났어요. 다리가 좀 가벼워요' : '낮잠에서 깼어요');
     updateHUD();
     renderPanel();
@@ -1024,6 +1357,7 @@
     if (S.sweat >= 60) return pick(['땀 범벅인데… 손에 묻지 않았어?', '지금은 수건이 더 급해.']);
     if (S.hunger < 25) return pick(['배고파… 쓰다듬으면 더 고파.']);
     if (S.mood < 35) return pick(['오늘은 좀 그래… 그래도 손은 좋다.']);
+    if (S.crown) return pick(PRI.pet);
     if (S.evo) return pick(EVOS[S.evo].pet);
     return pick(LINES.pet);
   }
@@ -1065,12 +1399,13 @@
     if (el.textContent !== text) el.textContent = text;
   }
   function setBannerForTab() {
+    const lesson = S.crown ? '발레왕국 슈가 공주' : '취발러 슈가를 키워줘';
     setBanner({
       feed: '뭐 먹을까?',
-      lesson: '취발러 슈가를 키워줘',
+      lesson: lesson,
       care: '씻고 치우고',
       closet: '옷장 & 도감'
-    }[UI.tab] || '취발러 슈가를 키워줘');
+    }[UI.tab] || lesson);
   }
   function setMsg(text) { const el = $('#msgText'); if (el) el.textContent = text; }
 
@@ -1079,7 +1414,8 @@
   const UI = { tab: 'lesson', seg: 'closet' };
 
   function renderLesson() {
-    const P = POSES[lastPose] || POSES.bonjour;
+    const T = poseSet();
+    const P = T[lastPose] || T[firstPose()];
     let dots = '';
     for (let i = 0; i < 5; i++) dots += `<i class="${i < S.prac ? 'on' : ''}"></i>`;
     const hint = crampOn() ? '지금은 다리에 쥐가 났어요' :
@@ -1168,7 +1504,7 @@
   function renderCloset() {
     const seg = `<div class="seg">
       <button data-seg="closet" class="${UI.seg === 'closet' ? 'on' : ''}" type="button">🎀 옷장 ${S.owned.length}/5</button>
-      <button data-seg="dex" class="${UI.seg === 'dex' ? 'on' : ''}" type="button">📖 도감 ${S.dex.length}/4</button>
+      <button data-seg="dex" class="${UI.seg === 'dex' ? 'on' : ''}" type="button">📖 도감 ${S.dex.length + (S.titles.length ? 1 : 0)}/5</button>
     </div>`;
     let body = '';
     if (UI.seg === 'closet') {
@@ -1180,7 +1516,7 @@
           ${owned ? '' : `<span class="lk">Lv.${o.lv}</span>`}
         </button>`;
       }).join('') + `</div>` +
-        `<div class="hintline"><img class="hint-ico" src="assets/img/ribbon.png" alt="">연습으로 레벨이 오르면 새 옷이 열려요.</div>`;
+        `<div class="hintline"><img class="hint-ico" src="assets/img/ribbon.png" alt="">${S.crown ? '공주님은 이 드레스가 제일 마음에 든대요 👑' : '연습으로 레벨이 오르면 새 옷이 열려요.'}</div>`;
     } else {
       body = `<div class="dex">` + EVO_KEYS.map(k => {
         const E = EVOS[k];
@@ -1191,6 +1527,11 @@
           ${got ? '<span class="dg">✓</span>' : ''}
         </button>`;
       }).join('') + `</div>` +
+        `<button class="dcard pcard${S.titles.length ? '' : ' lock'}${S.crown ? ' new' : ''}" data-dex="princess" type="button">
+          <span class="de">${S.titles.length ? '👑' : '❔'}</span>
+          <span class="dn pdn">${S.titles.length ? '발레왕국 슈가 공주' : '최종 엔딩 · ???'}</span>
+          <span class="dt">${S.titles.length ? S.titles.map(t => titleOf(t.evo) + ' · ' + t.gen + '세대').join(' / ') : '2단계 성장을 한 번 더 채우면'}</span>
+        </button>` +
         `<button class="newbtn" id="newSugarBtn" type="button">🥚 새 슈가 키우기 (${S.gen}세대 → ${S.gen + 1}세대)</button>`;
     }
     panel.innerHTML = seg + body;
@@ -1209,6 +1550,22 @@
   }
 
   function showDexCard(k) {
+    if (k === 'princess') {
+      const has = S.titles.length;
+      openSheet({
+        emoji: has ? '👑' : '❔',
+        title: has ? CROWN.name : '아직 만나지 못한 최종 엔딩',
+        sub: has ? `공주 칭호 ${has}개` : '성장 게이지를 두 번 채우면 열려요',
+        crown: has > 0,
+        body: has
+          ? `<p class="center crown-name">${CROWN.line} — 발레왕국 슈가 공주</p>` +
+            `<div class="titles">` + S.titles.map(t =>
+              `<p><b>👑 ${titleOf(t.evo)}</b><br>${t.gen}세대 · ${EVOS[t.evo].emoji} ${EVOS[t.evo].short} 슈가에서</p>`).join('') + `</div>`
+          : `<p>1차 진화(성격) 뒤 <b>성장 게이지를 한 번 더</b> 채우면 대관식이 열려요.</p><p style="font-size:9.5px;color:#a481bb">성격에 따라 공주 칭호가 달라집니다.</p>`,
+        btns: [{ label: '닫기', pri: true, fn: closeSheet }]
+      });
+      return;
+    }
     const E = EVOS[k];
     const got = S.dex.includes(k);
     if (got) {
@@ -1231,6 +1588,7 @@
   }
 
   function wear(i) {
+    if (S.crown) { toast('공주님은 지금 드레스가 제일 좋대요 👑'); return; }
     if (!S.owned.includes(i)) { toast(`Lv.${OUTFITS[i].lv}에 열려요!`); return; }
     S.outfit = i;
     refreshOutfitViews();
@@ -1258,7 +1616,7 @@
     UI.tab = tab;
     $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     setBannerForTab();
-    if (!sleeping) { setView('front'); setAnim('idle'); lastPose = 'bonjour'; }
+    if (!sleeping) { lastPose = firstPose(); setView(poseSet()[lastPose].sprite); setAnim('idle'); }
     renderPanel();
     setMsg({
       feed: '배고프면 여기! 아아부터 떡볶이까지',
@@ -1284,7 +1642,7 @@
     const room = ART.drawRoom(CW, CH);
     ctx.clearRect(0, 0, CW, CH);
     ctx.drawImage(room, 0, 0, CW, CH);
-    requestAnimationFrame(placeBadges);
+    requestAnimationFrame(() => { placeBadges(); placeAcc(); });
   }
 
   /* ---------------- 이벤트 ---------------- */
@@ -1357,6 +1715,7 @@
     else if (r < 0.84 && S.full >= 2) say(pick(LINES.full), { say: true, hold: 3200 });
     else if (r < 0.9 && S.mood < 34) say(pick(LINES.tired), { say: true, hold: 3200 });
     else if (r < 0.94 && S.sore > 72) say(pick(LINES.sore), { say: true, hold: 3200 });
+    else if (r < 0.975 && princess()) say(pick(PLINES.idle), { say: true, hold: 3400 });
   }, 14000);
 
   setInterval(() => {
@@ -1388,9 +1747,12 @@
     renderPanel();
     setBannerForTab();
     setMsg('조금만 더 힘내자!');
-    setPose('bonjour');
+    setPose(firstPose());
     setTimeout(() => {
-      if (S.plays === 0) {
+      if (S.crown) {
+        say(pick(PLINES.hello), { say: true, hold: 5200 });
+        S.plays++;
+      } else if (S.plays === 0) {
         say('어서 와! 나는 슈가야. 나를 콕 누르면 쓰다듬는 거야 🫶', { say: true, hold: 5400 });
         S.plays++;
       } else {
@@ -1399,7 +1761,7 @@
         say(greet, { say: true, hold: 4200 });
       }
       save();
-      if (S.grow >= 100 && !S.evo) checkEvoSoon();
+      if (S.grow >= 100 && !S.evo && !S.crown) checkEvoSoon();
     }, 900);
     save();
   }
@@ -1409,7 +1771,7 @@
       decay();
       updateHUD();
       renderPanel();
-      if (S.grow >= 100 && !S.evo) checkEvoSoon();
+      if (S.grow >= 100 && !S.evo && !S.crown) checkEvoSoon();
     }
   });
 
