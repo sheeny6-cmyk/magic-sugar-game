@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#c9b8e4">
-<meta name="description" content="원본 슈가 캐릭터로 만든 취발러 다마고치. 레슨하고, 카페·분식집에서 먹이고, 옷을 갈아입히며 취발러 슈가를 키워요.">
+<meta name="description" content="원본 슈가 캐릭터로 만든 취발러 다마고치. 연습하고, 밥 먹이고, 씻기고, 쓰다듬으며 취발러 슈가를 키워요. 키운 방식에 따라 성격이 다른 슈가로 진화해요.">
 <meta property="og:title" content="🩰 취발러 슈가를 키워줘">
 <meta property="og:description" content="오늘도 바 잡고 5분… 취발러 슈가의 하루를 함께 보내는 다마고치.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://sheeny6-cmyk.github.io/magic-sugar-game/tama/assets/img/sugar_front_lilac.png">
 <title>취발러 슈가를 키워줘</title>
-<link rel="stylesheet" href="style.css?v=20261130e">
+<link rel="stylesheet" href="style.css?v=20261130f">
 </head>
 <body>
 <div id="app">
@@ -28,7 +28,7 @@
       <div class="who">
         <img class="face" id="faceImg" src="assets/img/face.png" alt="">
         <b>슈가</b>
-        <span class="who-sub">취발러</span>
+        <span class="who-sub" id="whoSub">취발러</span>
       </div>
       <div class="lv">Lv.<span id="lvNum">1</span></div>
       <div class="hearts" id="hearts" aria-label="기분"></div>
@@ -43,13 +43,21 @@
     <div class="stage" id="stage">
       <canvas id="scene" aria-label="발레 연습실"></canvas>
 
+      <div class="aura" id="aura" aria-hidden="true"></div>
       <div class="glow" id="glow" aria-hidden="true"></div>
       <div class="softshadow" id="softShadow" aria-hidden="true"></div>
 
       <div class="actor" id="actor">
         <img class="shot on" data-sprite="front" alt="슈가 봉쥬르" src="assets/img/sugar_front_lilac.png" draggable="false">
-        <span class="ribbon-deco" aria-hidden="true"></span>
+        <span class="sweatmark" aria-hidden="true">💦</span>
+        <span class="sleepmark" aria-hidden="true">💤</span>
       </div>
+      <div class="evoacc" id="evoAcc" hidden aria-hidden="true"></div>
+      <div class="badges" id="badges" aria-hidden="true"></div>
+
+      <button class="petzone" id="petZone" type="button" aria-label="슈가 쓰다듬기"></button>
+
+      <div class="objs" id="objs"></div>
 
       <div class="bubble" id="bubble" hidden>
         <div class="bubble-in">
@@ -62,24 +70,37 @@
 
       <div class="fx" id="fx" aria-hidden="true"></div>
 
-      <button class="restbtn" id="restBtn" type="button" aria-label="다리 쉬기">
+      <button class="restbtn" id="restBtn" type="button" aria-label="낮잠 재우기">
         <span class="zzz">Zz</span>
       </button>
     </div>
+
+    <div class="summary" id="summary"></div>
 
     <div class="panel" id="panel"></div>
 
     <div class="msgbar" id="msgbar"><span id="msgText">조금만 더 힘내자!</span><button class="snd" id="sndBtn" type="button" aria-label="소리 켜기/끄기">♪</button></div>
 
     <nav class="tabs" id="tabs">
-      <button class="tab on" data-tab="lesson" type="button"><span class="tico t-lesson"></span><span>레슨</span></button>
-      <button class="tab" data-tab="cafe" type="button"><span class="tico t-cafe"></span><span>카페</span></button>
-      <button class="tab" data-tab="snack" type="button"><span class="tico t-snack"></span><span>분식</span></button>
-      <button class="tab" data-tab="closet" type="button"><span class="tico t-closet"></span><span>옷장</span></button>
+      <button class="tab" data-tab="feed" type="button"><span class="tem" aria-hidden="true">🍚</span><span class="tlb">밥·간식</span></button>
+      <button class="tab on" data-tab="lesson" type="button"><span class="tem" aria-hidden="true">🩰</span><span class="tlb">연습</span></button>
+      <button class="tab" data-tab="care" type="button"><span class="tem" aria-hidden="true">🧼</span><span class="tlb">씻기</span></button>
+      <button class="tab" data-tab="closet" type="button"><span class="tem" aria-hidden="true">🎀</span><span class="tlb">옷장·도감</span></button>
     </nav>
   </div>
 </div>
-<script src="art.js?v=20261130e"></script>
-<script src="game.js?v=20261130e"></script>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-emoji" id="sheetEmoji">🌟</div>
+    <h2 class="sheet-title" id="sheetTitle"></h2>
+    <p class="sheet-sub" id="sheetSub"></p>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="sheet-btns" id="sheetBtns"></div>
+  </div>
+</div>
+
+<script src="art.js?v=20261130f"></script>
+<script src="game.js?v=20261130f"></script>
 </body>
 </html>
