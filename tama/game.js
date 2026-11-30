@@ -1417,12 +1417,13 @@
 
   function renderLesson() {
     const T = poseSet();
-    const P = T[lastPose] || T[firstPose()];
+    const P = sleeping ? { name: '낮잠', sub: '', sprite: princess() ? 'p_rest' : 'front' } : (T[lastPose] || T[firstPose()]);
     let dots = '';
     for (let i = 0; i < 5; i++) dots += `<i class="${i < S.prac ? 'on' : ''}"></i>`;
-    const hint = crampOn() ? '지금은 다리에 쥐가 났어요' :
-      S.full >= 2 ? '배불러서 동작이 잘 안 나와요' :
-        S.hunger < 14 ? '배고파서 연습이 안 돼요' : '누르면 바로 동작!';
+    const hint = sleeping ? '토슈즈 매만지며 쉬는 중' :
+      crampOn() ? '지금은 다리에 쥐가 났어요' :
+        S.full >= 2 ? '배불러서 동작이 잘 안 나와요' :
+          S.hunger < 14 ? '배고파서 연습이 안 돼요' : '누르면 바로 동작!';
     panel.innerHTML =
       `<div class="pracrow">
         <div class="pnow">
