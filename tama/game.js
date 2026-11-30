@@ -376,13 +376,14 @@
   function showBubble(text, opts) {
     const o = opts || {};
     bubble.hidden = false;
+    requestAnimationFrame(placeBadges);
     bubble.classList.toggle('say', !!o.say);
     bubbleText.textContent = text;
     bubbleDots.style.display = 'none';
     clearTimeout(sayTimer);
     if (!o.sticky) sayTimer = setTimeout(hideBubble, o.hold || 3200);
   }
-  function hideBubble() { bubble.hidden = true; }
+  function hideBubble() { bubble.hidden = true; requestAnimationFrame(placeBadges); }
   const say = (t, o) => showBubble(t, o);
 
   /* ---------------- HUD ---------------- */
@@ -461,12 +462,23 @@
     }
     return b.slice(0, 3);
   }
+  function placeBadges() {
+    if (!badgesEl) return;
+    const s = stage.getBoundingClientRect();
+    const a = actor.getBoundingClientRect();
+    const b = bubble.hidden ? null : bubble.getBoundingClientRect();
+    let top = a.top - s.top - 26;
+    if (b && (b.bottom - s.top) > top - 2) top = Math.max(top, b.bottom - s.top + 4);
+    top = clamp(top, 4, Math.max(4, s.height - 34));
+    badgesEl.style.top = Math.round(top) + 'px';
+  }
   function updateBadges() {
     const list = badgeList();
     const sig = list.map(x => x[0] + x[1] + x[2]).join('|');
     if (sig === badgeSig) return;
     badgeSig = sig;
     badgesEl.innerHTML = list.map(([e, t, c]) => `<span class="bdg ${c}"><em>${e}</em>${t}</span>`).join('');
+    placeBadges();
   }
 
   /* ---------------- 성향 · 성장 · 진화 ---------------- */
@@ -1269,6 +1281,7 @@
     const room = ART.drawRoom(CW, CH);
     ctx.clearRect(0, 0, CW, CH);
     ctx.drawImage(room, 0, 0, CW, CH);
+    requestAnimationFrame(placeBadges);
   }
 
   /* ---------------- 이벤트 ---------------- */

@@ -606,7 +606,7 @@ body{
 
 /* --- 상태 뱃지 (머리 위) --- */
 .badges{
-  position:absolute;left:50%;bottom:71%;transform:translateX(-50%);
+  position:absolute;left:50%;top:112px;transform:translateX(-50%);
   z-index:4;display:flex;gap:3px;max-width:96%;pointer-events:none;justify-content:center;
 }
 .bdg{
