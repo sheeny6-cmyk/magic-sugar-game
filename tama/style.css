@@ -897,15 +897,15 @@ body{
 }
 
 .rh-count{
-  position:absolute;left:50%;top:15%;z-index:6;pointer-events:none;
-  display:inline-block;padding:3px 15px 5px;border-radius:12px;
-  background:rgba(92,52,120,.52);border:2px solid rgba(255,255,255,.5);
-  font-size:28px;line-height:1.1;color:#fff;letter-spacing:.08em;
+  position:absolute;left:50%;top:5px;z-index:6;pointer-events:none;
+  display:inline-block;padding:1px 13px 3px;border-radius:11px;
+  background:rgba(92,52,120,.62);border:2px solid rgba(255,255,255,.55);
+  font-size:22px;line-height:1.15;color:#fff;letter-spacing:.08em;
   opacity:0;transform:translateX(-50%);transition:opacity .12s;
   text-shadow:0 2px 0 rgba(150,40,100,.75);
 }
 .rh-count.on{opacity:1;}
-.rh-count.go{color:#fff7d2;font-size:20px;background:rgba(176,110,20,.62);border-color:#fff3c9;}
+.rh-count.go{color:#fff7d2;font-size:15px;background:rgba(176,110,20,.72);border-color:#fff3c9;}
 
 /* 결과 카드 */
 .rhres{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 6px;}
@@ -932,3 +932,7 @@ body{
 .rh-judge.perfect{text-shadow:0 2px 0 rgba(150,90,10,.9),2px 0 0 rgba(150,90,10,.6),-2px 0 0 rgba(150,90,10,.6),0 -2px 0 rgba(150,90,10,.6),0 0 12px rgba(255,214,120,1);}
 .rh-judge.good{text-shadow:0 2px 0 rgba(16,90,66,.9),2px 0 0 rgba(16,90,66,.55),-2px 0 0 rgba(16,90,66,.55),0 -2px 0 rgba(16,90,66,.55);}
 .rh-judge.miss{text-shadow:0 2px 0 rgba(70,40,100,.95),2px 0 0 rgba(70,40,100,.6),-2px 0 0 rgba(70,40,100,.6),0 -2px 0 rgba(70,40,100,.6);}
+
+/* 게임 중에는 판정선(무대 앞단) 위에 서도록 슈가를 살짝 올립니다 */
+.stage.playing .actor{bottom:24%;transition:bottom .22s ease;}
+.stage.playing .softshadow{bottom:23.2%;}
