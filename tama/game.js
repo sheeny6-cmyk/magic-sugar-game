@@ -1040,12 +1040,6 @@
   }
 
   /* ---------------- 연습 · 리듬 미니게임 (음표·스텝 맞추기) ---------------- */
-  function pickPose() {
-    const list = poseKeys().filter(k => k !== lastPose);
-    const k = pick(list);
-    return k;
-  }
-
   const RH = {
     active: false, notes: [], start: 0, endAt: 0, raf: 0, lastCount: '',
     perfect: 0, good: 0, miss: 0, combo: 0, maxCombo: 0, coins: 0
@@ -1064,10 +1058,6 @@
 
   let rhEl = null, rhTrackEl = null, rhNotesEl = null, rhJudgeEl = null, rhCountEl = null, rhComboEl = null;
   let rhClockFn = () => (window.performance && performance.now ? performance.now() : Date.now()) / 1000;
-
-  function rhBt() {
-    return (AU && AU.isRunning()) ? AU.now() : rhClockFn();
-  }
 
   function buildRhythm() {
     if (rhEl) return;
